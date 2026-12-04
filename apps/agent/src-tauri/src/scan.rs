@@ -1,8 +1,8 @@
 //! One scan of this device: its facts, security checks and installed
 //! software, read against the lifecycle catalog bundled in the app. A scan
 //! reads the device and nothing else: it needs no account, writes nothing
-//! and sends nothing. The local report, the command-line scan and connected
-//! check-ins all collect through here.
+//! and sends nothing. The local report and the command-line scan both
+//! collect through here.
 
 use chrono::{DateTime, Local, Utc};
 use monitor_findings::Catalog;
@@ -39,7 +39,7 @@ pub fn device_info() -> DeviceInfo {
 
 /// The device's facts for the window's status, read at most every ten
 /// minutes: the probes (PowerShell on Windows) would otherwise run on every
-/// status refresh. A scan or a check-in reads them fresh.
+/// status refresh. A scan reads them fresh.
 pub fn device_info_cached() -> DeviceInfo {
     if let Some((at, info)) = DEVICE_INFO.lock().unwrap().as_ref() {
         if at.elapsed() < DEVICE_INFO_TTL {

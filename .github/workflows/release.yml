@@ -288,10 +288,8 @@ jobs:
           xcrun stapler staple "$dmg"
           spctl --assess --type open --context context:primary-signature --verbose=4 "$dmg"
 
-      # The .pkg installs the app in /Applications with a login agent for every
-      # person and opens it for whoever is signed in (apps/agent/pkg/), so a
-      # deployment token placed by device management connects the Mac with
-      # nothing for the person to do.
+      # The .pkg installs /Applications/Sanka Monitor.app for device management
+      # tools (Jamf, Kandji, Intune) that deploy the app or run fleet scans.
       - name: Build, sign, notarize, and staple the .pkg
         if: ${{ matrix.pkg && needs.preflight.outputs.pkg == 'true' }}
         env:
@@ -303,12 +301,10 @@ jobs:
           root="$RUNNER_TEMP/pkgroot"
           mkdir -p "$root/Applications"
           # No extended attributes: they would ship as ._ files in the payload.
-          ditto --norsrc --noextattr --noacl apps/agent/pkg/root "$root"
           ditto --norsrc --noextattr --noacl "$app" "$root/Applications/$(basename "$app")"
           xattr -cr "$root"
           COPYFILE_DISABLE=1 pkgbuild --root "$root" --install-location / \
             --component-plist apps/agent/pkg/components.plist \
-            --scripts apps/agent/pkg/scripts \
             --identifier com.sanka.monitor.pkg --version "$version" \
             --sign "$INSTALLER_SIGNING_IDENTITY" --timestamp \
             "target/$TARGET/release/bundle/monitor.pkg"

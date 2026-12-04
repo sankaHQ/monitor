@@ -59,7 +59,6 @@ ul.checks li { padding:1px 0; break-inside:avoid; }
 .pass { color:var(--ok); } .fail { color:var(--high); } .unknown { color:var(--muted); }
 .legacy { border:1px solid var(--line); border-radius:6px; padding:8px 10px; margin-top:14px; }
 .legacy h2 { margin-top:0; }
-.cta { margin-top:6px; font-weight:600; }
 footer { margin-top:12px; color:var(--muted); font-size:10px; border-top:1px solid var(--line); padding-top:6px; }
 @page { size:A4; margin:0; }
 @media print {
@@ -356,23 +355,7 @@ pub fn write(report: &ScanReport, lang: Lang) -> String {
         }
         html.push_str("</tbody></table>");
     }
-    let migratable: Vec<&str> = report
-        .saas
-        .iter()
-        .filter(|record| record.migrate.is_some())
-        .map(|record| record.product.as_str())
-        .collect();
-    if !migratable.is_empty() {
-        html.push_str(&format!(
-            "<p><b>{}:</b> {} (sanka.com/migrate/)</p>",
-            esc(l.saas_migrate),
-            esc(&migratable.join(if lang == Lang::Ja { "、" } else { ", " }))
-        ));
-    }
-    html.push_str(&format!(
-        "<p class=\"cta\">{}</p></section>",
-        esc(l.assessment)
-    ));
+    html.push_str("</section>");
 
     html.push_str(&format!(
         "<footer>{} {}<br>{}: {}</footer>",

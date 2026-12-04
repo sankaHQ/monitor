@@ -4,8 +4,7 @@
 //! system tints it for light and dark menu bars like its own icons. A
 //! template has no color, so the state is in the shape: the Lens alone when
 //! all is well, a badge in the ring's gap when something needs attention (a
-//! risk, an update ready, a device waiting for approval), a hollow dot when
-//! the workspace paused or removed this computer. Windows shows the app icon.
+//! risk or an update ready). Windows shows the app icon.
 
 use std::sync::Mutex as StdMutex;
 use std::time::Duration;
@@ -24,7 +23,6 @@ const REFRESH_INTERVAL: Duration = Duration::from_secs(30);
 enum Look {
     Ok,
     Attention,
-    Paused,
 }
 
 /// What the menu shows; rebuilt only when it changes.
@@ -32,7 +30,6 @@ enum Look {
 struct View {
     look: Look,
     status: String,
-    connected: bool,
     update: Option<String>,
     lang: crate::locale::UiLang,
 }
@@ -43,7 +40,6 @@ fn icon(look: Look) -> Image<'static> {
     let bytes: &'static [u8] = match look {
         Look::Ok => include_bytes!("../icons/tray/trayTemplate@2x.png"),
         Look::Attention => include_bytes!("../icons/tray/trayAttentionTemplate@2x.png"),
-        Look::Paused => include_bytes!("../icons/tray/trayPausedTemplate@2x.png"),
     };
     Image::from_bytes(bytes).expect("bundled tray icon")
 }
@@ -52,7 +48,6 @@ pub fn build(app: &AppHandle) -> tauri::Result<()> {
     let view = View {
         look: Look::Ok,
         status: "Sanka Monitor".to_string(),
-        connected: false,
         update: None,
         lang: crate::locale::UiLang::En,
     };
@@ -79,15 +74,11 @@ fn menu(app: &AppHandle, view: &View) -> tauri::Result<Menu<Wry>> {
     let status = MenuItem::with_id(app, "status", &view.status, false, None::<&str>)?;
     let open = MenuItem::with_id(app, "open", t.open, true, None::<&str>)?;
     let scan = MenuItem::with_id(app, "scan", t.scan_now, true, None::<&str>)?;
-    let checkin = MenuItem::with_id(app, "checkin", t.check_in_now, true, None::<&str>)?;
     let quit = MenuItem::with_id(app, "quit", t.quit, true, Some("CmdOrCtrl+Q"))?;
     let menu = Menu::with_items(
         app,
         &[&status, &PredefinedMenuItem::separator(app)?, &open, &scan],
     )?;
-    if view.connected {
-        menu.append(&checkin)?;
-    }
     if let Some(version) = &view.update {
         let restart = MenuItem::with_id(
             app,
@@ -113,12 +104,6 @@ fn on_menu_event(app: &AppHandle, event: tauri::menu::MenuEvent) {
                 let _ = crate::reports::scan_in_background(&app).await;
             });
         }
-        "checkin" => {
-            tauri::async_runtime::spawn(async move {
-                let _ = crate::agent::run_checkin(&app).await;
-                refresh(&app).await;
-            });
-        }
         "restart" => {
             tauri::async_runtime::spawn(async move {
                 let _ = crate::updates::install_update(app).await;
@@ -137,15 +122,6 @@ fn on_menu_event(app: &AppHandle, event: tauri::menu::MenuEvent) {
 
 async fn current(app: &AppHandle) -> View {
     let state: State<'_, AgentState> = app.state();
-    let (connected, paused, removed, pending) = {
-        let config = state.config.lock().await;
-        (
-            config.enrolled(),
-            config.enrolled() && config.kill_switch,
-            config.removed_by_workspace_at.is_some(),
-            config.enrolled() && config.pending_approval,
-        )
-    };
     // The same count as the window: acknowledged risks are not to review.
     let policy = crate::acks::policy(app).await;
     let risks = state
@@ -155,38 +131,27 @@ async fn current(app: &AppHandle) -> View {
         .as_ref()
         .map(|scan| crate::acks::open_risks(scan, &policy));
     let update = crate::updates::ready(app).await.map(|info| info.version);
-    let look = if paused || removed {
-        Look::Paused
-    } else if risks.unwrap_or(0) > 0 || update.is_some() || pending {
+    let look = if risks.unwrap_or(0) > 0 || update.is_some() {
         Look::Attention
     } else {
         Look::Ok
     };
     let lang = crate::locale::current(app).await;
     let t = crate::locale::text(lang);
-    let status = if paused {
-        t.paused.to_string()
-    } else if removed {
-        t.removed.to_string()
-    } else if pending {
-        t.pending.to_string()
-    } else {
-        match risks {
-            None => t.not_scanned.to_string(),
-            Some(0) => t.no_risks.to_string(),
-            Some(n) => (t.risks)(n),
-        }
+    let status = match risks {
+        None => t.not_scanned.to_string(),
+        Some(0) => t.no_risks.to_string(),
+        Some(n) => (t.risks)(n),
     };
     View {
         look,
         status,
-        connected,
         update,
         lang,
     }
 }
 
-/// Brings the icon and the menu in line with the agent's state.
+/// Brings the icon and the menu in line with the app's state.
 pub async fn refresh(app: &AppHandle) {
     let view = current(app).await;
     if SHOWN.lock().unwrap().as_ref() == Some(&view) {
@@ -206,8 +171,7 @@ pub async fn refresh(app: &AppHandle) {
     *SHOWN.lock().unwrap() = Some(view);
 }
 
-/// Keeps the tray current with changes no command reports (a check-in in
-/// the background, the workspace's kill switch).
+/// Keeps the tray current with background changes (regular checks, staged updates).
 pub fn spawn_refresh_loop(app: AppHandle) {
     tauri::async_runtime::spawn(async move {
         loop {

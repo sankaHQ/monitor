@@ -7,7 +7,7 @@ import { PageTitle, Row, Segmented, Switch } from "../ui";
 
 type Schedule = "off" | CheckSchedule;
 
-/// Preferences: appearance, regular checks, opening at login (connected),
+/// Preferences: appearance, regular checks, opening at login,
 /// the default report language, and the version with its update.
 /** The last Check for Updates… request Settings acted on. */
 let handledUpdateCheck = 0;
@@ -88,16 +88,14 @@ export function SettingsPage({ ctx }: { ctx: AppContext }) {
             onChange={setSchedule}
           />
         </Row>
-        {status.enrolled ? (
-          <Row title={t.launchAtLogin} detail={t.launchHint}>
-            <Switch
-              checked={status.launchAtLogin}
-              label={t.launchAtLogin}
-              disabled={busy}
-              onChange={(enabled) => ctx.run("set_launch_at_login", { enabled })}
-            />
-          </Row>
-        ) : null}
+        <Row title={t.launchAtLogin} detail={t.launchHint}>
+          <Switch
+            checked={status.launchAtLogin}
+            label={t.launchAtLogin}
+            disabled={busy}
+            onChange={(enabled) => ctx.run("set_launch_at_login", { enabled })}
+          />
+        </Row>
         <Row title={t.language}>
           <Segmented<LangChoice>
             value={ctx.langChoice}
@@ -129,7 +127,7 @@ export function SettingsPage({ ctx }: { ctx: AppContext }) {
           title={t.version(status.agentVersion)}
           detail={ready ? t.downloaded(ready.version) : t.upToDate(formatWhen(status.lastUpdateCheckAt, lang))}
         >
-          {ready || status.updateRequired ? (
+          {ready ? (
             <button className="button primary" onClick={ctx.restartToUpdate}>
               {t.restartToUpdate}
             </button>

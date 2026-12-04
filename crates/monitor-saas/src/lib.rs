@@ -1,9 +1,8 @@
 //! The SaaS a company uses, found on the PC.
 //!
 //! A catalog bundled in the app (`catalog/saas.json`) names each SaaS with
-//! its vendor, category, an AI flag, the hosts its web app runs on, the
-//! identifiers of its desktop client, and the Sanka migration page and
-//! connector that move its data. Three things read a PC against it:
+//! its vendor, category, an AI flag, the hosts its web app runs on, and the
+//! identifiers of its desktop client. Three things read a PC against it:
 //! - the installed desktop clients ([`SaasCatalog::match_program`]), from
 //!   the installed-software scan, which needs no permission;
 //! - the browser check ([`history`]), only when the person turns it on: the
@@ -13,7 +12,7 @@
 //! - the company allowlist ([`allowlist`]), which marks each SaaS allowed or
 //!   not.
 //!
-//! Privacy invariant (structural, like the usage events): a [`SaasRecord`]
+//! Privacy invariant (structural): a [`SaasRecord`]
 //! has no fields for web addresses, page titles, visit times or history
 //! entries, and none may be added. The wire-shape tests below pin this.
 //!
@@ -37,9 +36,6 @@ const CATALOG_JSON: &str = include_str!("../catalog/saas.json");
 
 /// The schema version this build reads; a newer file needs a newer app.
 const CATALOG_SCHEMA_VERSION: u32 = 1;
-
-/// The Sanka migration pages, `https://sanka.com/migrate/<slug>/`.
-pub const MIGRATE_BASE_URL: &str = "https://sanka.com";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -125,12 +121,6 @@ pub struct SaasEntry {
     macos: BTreeSet<String>,
     windows: Option<Regex>,
     windows_store: Option<Regex>,
-    /// The Sanka Research DNS rule family for the same product.
-    pub research: Option<String>,
-    /// The Sanka migration page slug (`/migrate/<slug>/`).
-    pub migrate: Option<String>,
-    /// The sanka-api migration connector that moves its data.
-    pub connector: Option<String>,
 }
 
 impl SaasEntry {
@@ -165,17 +155,6 @@ impl SaasEntry {
     pub fn has_web(&self) -> bool {
         !self.web.is_empty()
     }
-
-    /// The Sanka migration page in `lang` (`en` or `ja`).
-    pub fn migrate_url(&self, lang: &str) -> Option<String> {
-        self.migrate.as_deref().map(|slug| migrate_url(slug, lang))
-    }
-}
-
-/// `https://sanka.com/migrate/<slug>/`, or `/ja/migrate/<slug>/` in Japanese.
-pub fn migrate_url(slug: &str, lang: &str) -> String {
-    let prefix = if lang == "ja" { "/ja" } else { "" };
-    format!("{MIGRATE_BASE_URL}{prefix}/migrate/{slug}/")
 }
 
 #[derive(Debug)]
@@ -213,9 +192,6 @@ struct RawEntry {
     macos: Vec<String>,
     windows: Option<String>,
     windows_store: Option<String>,
-    research: Option<String>,
-    migrate: Option<String>,
-    connector: Option<String>,
 }
 
 fn compile(pattern: Option<&str>, key: &str) -> Result<Option<Regex>, CatalogError> {
@@ -289,9 +265,6 @@ impl SaasCatalog {
                     .map(|host| host.trim().to_ascii_lowercase())
                     .collect(),
                 macos: raw.macos.into_iter().collect(),
-                research: raw.research,
-                migrate: raw.migrate,
-                connector: raw.connector,
             });
         }
         Ok(SaasCatalog {
@@ -362,8 +335,8 @@ pub struct DesktopApp {
     pub version: Option<String>,
 }
 
-/// One SaaS found on this PC: where it was found, whether the company
-/// allows it, and how Sanka can migrate it.
+/// One SaaS found on this PC: where it was found and whether the company
+/// allows it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SaasRecord {
@@ -378,8 +351,6 @@ pub struct SaasRecord {
     pub browser: Option<BrowserUse>,
     /// `None` without a company allowlist.
     pub allowed: Option<bool>,
-    pub migrate: Option<String>,
-    pub connector: Option<String>,
 }
 
 /// Every SaaS found: from the installed desktop clients, and from the
@@ -421,8 +392,6 @@ pub fn records(
                 desktop_apps: apps.into_iter().collect(),
                 browser,
                 allowed: allowlist.map(|list| list.allows(&entry.key)),
-                migrate: entry.migrate.clone(),
-                connector: entry.connector.clone(),
             })
         })
         .collect();
@@ -479,13 +448,6 @@ mod tests {
                 "{} cannot be found",
                 entry.key
             );
-            if let Some(slug) = &entry.migrate {
-                assert!(
-                    slug.chars()
-                        .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || "-.".contains(c)),
-                    "{slug}"
-                );
-            }
         }
     }
 
@@ -686,8 +648,6 @@ mod tests {
             desktop_apps: vec![],
             browser: Some(used),
             allowed: None,
-            migrate: None,
-            connector: None,
         };
         assert_eq!(
             keys(serde_json::to_value(record).unwrap()),
@@ -696,27 +656,11 @@ mod tests {
                 "allowed",
                 "browser",
                 "category",
-                "connector",
                 "desktopApps",
                 "key",
-                "migrate",
                 "product",
                 "vendor"
             ]
         );
-    }
-
-    #[test]
-    fn migration_pages_follow_the_language() {
-        let salesforce = SaasCatalog::bundled().get("salesforce").unwrap();
-        assert_eq!(
-            salesforce.migrate_url("en").as_deref(),
-            Some("https://sanka.com/migrate/salesforce/")
-        );
-        assert_eq!(
-            salesforce.migrate_url("ja").as_deref(),
-            Some("https://sanka.com/ja/migrate/salesforce/")
-        );
-        assert_eq!(salesforce.connector.as_deref(), Some("salesforce"));
     }
 }

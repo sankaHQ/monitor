@@ -1,21 +1,15 @@
-//! The SaaS check in the app: the browser check the person turns on, the
-//! company allowlist, and the Sanka migration page of a SaaS.
+//! The SaaS check in the app: the browser check the person turns on and the
+//! company allowlist.
 //!
 //! - The browser check is off until the person ticks it. Then each scan
 //!   reads this computer's browser history and keeps per SaaS only the last
 //!   day used and the days used in the last 30 (`monitor_saas::history`).
 //!   Turning it off waits for a scan in flight, then drops those results from
-//!   the scan the app holds and from a report about to be uploaded, and
-//!   forgets what the regular checks learned from them. By default they stay
-//!   on this computer: they leave it inside a report the person saves or
-//!   uploads, or, on a connected PC whose person turns on SaaS sharing, as the
-//!   list of SaaS used in the last 30 days and the last day each was used
-//!   (`agent::sync_saas`). Turning sharing off, or the browser check off,
-//!   deletes what the workspace received.
+//!   the scan the app holds and forgets what the regular checks learned from
+//!   them. Nothing leaves this computer.
 //! - The allowlist is the machine-wide file device management places, else
-//!   the workspace's list from its console (connected PCs), else the copy of
-//!   a file the person chose here (kept in the app's data folder, so moving
-//!   the original changes nothing).
+//!   the copy of a file the person chose here (kept in the app's data folder,
+//!   so moving the original changes nothing).
 
 use std::path::PathBuf;
 
@@ -27,7 +21,6 @@ use monitor_saas::{Allowlist, AllowlistOrigin, SaasCatalog};
 use serde::Serialize;
 use tauri::{AppHandle, Manager, State};
 use tauri_plugin_dialog::DialogExt as _;
-use tauri_plugin_opener::OpenerExt as _;
 
 use crate::agent::{save_config, AgentState};
 use crate::checks::{self, CheckSchedule, LocalNudge};
@@ -39,8 +32,7 @@ fn chosen_allowlist_path(app: &AppHandle) -> Option<PathBuf> {
         .map(|dir| dir.join(ALLOWLIST_FILE_NAME))
 }
 
-/// The allowlist in force: the machine-wide file, else the workspace's list
-/// (a connected PC hears it with each check-in), else a file the person chose.
+/// The allowlist in force: the machine-wide file, else a file the person chose.
 /// `Ok(None)` when there is none, `Err` when a file that wins exists but is
 /// broken (then nothing is judged, and the app says why).
 pub async fn current_allowlist(app: &AppHandle) -> Result<Option<Allowlist>, String> {
@@ -51,21 +43,6 @@ pub async fn current_allowlist(app: &AppHandle) -> Result<Option<Allowlist>, Str
         .collect();
     if let Some(found) = allowlist::find(&machine, catalog) {
         return found.map(Some);
-    }
-    let workspace = app
-        .state::<AgentState>()
-        .config
-        .lock()
-        .await
-        .workspace_allowlist
-        .clone();
-    if let Some(list) = workspace {
-        return Ok(Some(Allowlist::from_keys(
-            list.name,
-            &list.allowed,
-            catalog,
-            AllowlistOrigin::Workspace,
-        )));
     }
     let chosen: Vec<(PathBuf, AllowlistOrigin)> = chosen_allowlist_path(app)
         .map(|path| (path, AllowlistOrigin::App))
@@ -126,11 +103,6 @@ pub struct AllowlistView {
 #[serde(rename_all = "camelCase")]
 pub struct SaasSettingsView {
     pub browser_check: bool,
-    /// The person shares the SaaS this PC used with its workspace (connected only).
-    pub saas_sharing: bool,
-    /// Sharing is on but nothing is sent: the workspace paused Sanka Monitor, or
-    /// this app needs an update.
-    pub saas_sharing_held: bool,
     pub allowlist: AllowlistView,
     pub schedule: Option<CheckSchedule>,
     pub last_scheduled_check_at: Option<chrono::DateTime<chrono::Utc>>,
@@ -161,8 +133,6 @@ pub async fn settings_view(app: &AppHandle, lang: Lang) -> SaasSettingsView {
     let config = state.config.lock().await.clone();
     SaasSettingsView {
         browser_check: config.browser_saas_check,
-        saas_sharing: config.saas_sharing,
-        saas_sharing_held: config.saas_sharing && !config.saas_uploads_allowed(),
         allowlist: allowlist_view(app, lang).await,
         schedule: config.check_schedule,
         last_scheduled_check_at: config.last_scheduled_check_at,
@@ -177,7 +147,7 @@ pub async fn get_saas_settings(app: AppHandle, lang: Lang) -> SaasSettingsView {
 }
 
 /// Tells the window the scan the app holds changed outside a command it made
-/// (a check-in brought a new workspace allowlist), so it shows it again.
+/// (such as a scan from the tray), so it shows it again.
 pub const SCAN_EVENT: &str = "scan-changed";
 
 /// Re-marks the scan the app holds against the allowlist now in force,
@@ -195,8 +165,7 @@ pub(crate) async fn remark_last_scan(app: &AppHandle) {
 }
 
 /// Turns the browser check on or off. Off drops its results from the scan
-/// the app holds, forgets what the regular checks learned from them, and
-/// turns SaaS sharing off, which deletes what the workspace received.
+/// the app holds and forgets what the regular checks learned from them.
 #[tauri::command]
 pub async fn set_browser_check(
     app: AppHandle,
@@ -207,20 +176,12 @@ pub async fn set_browser_check(
     // A scan in flight read the old setting: let it finish first, so its
     // results are dropped below rather than stored after.
     let one_scan = state.scan_lock.lock().await;
-    let was_sharing = {
+    {
         let mut config = state.config.lock().await;
         let mut next = config.clone();
-        let was_sharing = next.saas_sharing;
         next.browser_saas_check = enabled;
-        if !enabled {
-            next.saas_sharing = false;
-        }
         save_config(&app, &next)?;
         *config = next;
-        was_sharing
-    };
-    if !enabled && was_sharing {
-        stop_sharing(&app);
     }
     if !enabled {
         let allowlist = current_allowlist(&app).await;
@@ -229,52 +190,9 @@ pub async fn set_browser_check(
             apply_saas(report, None, &allowlist);
         }
         drop(last_scan);
-        *state.pending_upload.lock().await = None;
         checks::forget(&app).await;
     }
     drop(one_scan);
-    Ok(settings_view(&app, lang).await)
-}
-
-/// Tells the workspace to delete what this PC shared, in the background. A
-/// PC that is offline tells it with its next check-in (`saasSharing: false`).
-fn stop_sharing(app: &AppHandle) {
-    let app = app.clone();
-    tauri::async_runtime::spawn(async move {
-        let _ = crate::agent::send_saas_sharing_off(&app).await;
-    });
-}
-
-/// Turns sharing the SaaS this PC used with the workspace on or off. On
-/// needs a connected PC and the browser check; it sends the summary now. Off
-/// deletes what the workspace received.
-#[tauri::command]
-pub async fn set_saas_sharing(
-    app: AppHandle,
-    enabled: bool,
-    lang: Lang,
-) -> Result<SaasSettingsView, String> {
-    let state: State<'_, AgentState> = app.state();
-    let was_sharing = {
-        let mut config = state.config.lock().await;
-        if enabled && !(config.enrolled() && config.browser_saas_check) {
-            return Err("turn on the browser check on a connected computer first".to_string());
-        }
-        let mut next = config.clone();
-        let was_sharing = next.saas_sharing;
-        next.saas_sharing = enabled;
-        save_config(&app, &next)?;
-        *config = next;
-        was_sharing
-    };
-    if enabled {
-        let app = app.clone();
-        tauri::async_runtime::spawn(async move {
-            let _ = crate::agent::sync_saas(&app).await;
-        });
-    } else if was_sharing {
-        stop_sharing(&app);
-    }
     Ok(settings_view(&app, lang).await)
 }
 
@@ -318,16 +236,4 @@ pub async fn clear_allowlist(app: AppHandle, lang: Lang) -> Result<SaasSettingsV
     }
     remark_last_scan(&app).await;
     Ok(settings_view(&app, lang).await)
-}
-
-/// Opens a SaaS's Sanka migration page in the browser.
-#[tauri::command]
-pub async fn open_migration_page(app: AppHandle, key: String, lang: Lang) -> Result<(), String> {
-    let url = SaasCatalog::bundled()
-        .get(&key)
-        .and_then(|entry| entry.migrate_url(lang.code()))
-        .ok_or("Sanka has no migration page for this SaaS")?;
-    app.opener()
-        .open_url(url, None::<&str>)
-        .map_err(|err| err.to_string())
 }

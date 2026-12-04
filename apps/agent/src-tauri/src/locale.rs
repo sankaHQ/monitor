@@ -34,12 +34,8 @@ impl UiLang {
 pub struct Text {
     pub open: &'static str,
     pub scan_now: &'static str,
-    pub check_in_now: &'static str,
     pub restart_to_update: fn(&str) -> String,
     pub quit: &'static str,
-    pub paused: &'static str,
-    pub removed: &'static str,
-    pub pending: &'static str,
     pub not_scanned: &'static str,
     pub no_risks: &'static str,
     pub risks: fn(usize) -> String,
@@ -65,12 +61,8 @@ pub struct Text {
 const EN: Text = Text {
     open: "Open Sanka Monitor",
     scan_now: "Scan Now",
-    check_in_now: "Check In Now",
     restart_to_update: |version| format!("Restart to Update ({version})"),
     quit: "Quit Sanka Monitor",
-    paused: "Paused by your workspace",
-    removed: "Removed by your workspace",
-    pending: "Waiting for your workspace to approve",
     not_scanned: "Not scanned yet",
     no_risks: "No risks found",
     risks: |n| {
@@ -101,12 +93,8 @@ const EN: Text = Text {
 const JA: Text = Text {
     open: "Sanka Monitorを開く",
     scan_now: "今すぐスキャン",
-    check_in_now: "今すぐチェックイン",
     restart_to_update: |version| format!("再起動してアップデート（{version}）"),
     quit: "Sanka Monitorを終了",
-    paused: "ワークスペースにより一時停止中",
-    removed: "ワークスペースにより削除",
-    pending: "ワークスペースの承認待ち",
     not_scanned: "まだスキャンしていません",
     no_risks: "リスクは見つかりませんでした",
     risks: |n| format!("確認が必要なリスク：{n}件"),

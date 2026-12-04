@@ -8,8 +8,8 @@
 //! - **Device management.** MDM is optional: not enrolled fails until the
 //!   person acknowledges it, then it needs attention. Enrolled passes.
 //!
-//! The acknowledgement only changes what this app shows. The scan, the saved
-//! reports and the workspace's check-in keep the check's own result.
+//! The acknowledgement only changes what this app shows. The scan and saved
+//! reports keep the check's own result.
 
 use std::collections::BTreeMap;
 

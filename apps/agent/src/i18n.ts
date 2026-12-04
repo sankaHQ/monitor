@@ -1,7 +1,7 @@
-import type { EnrollmentMethod, Lang, Theme } from "./types";
+import type { Lang, Theme } from "./types";
 
 // The app's words in each language. One line per row; longer explanations
-// live in "Why this matters", the sheets and the Privacy page's details.
+// live in "Why this matters" and the Privacy page's details.
 
 export type Strings = {
   appName: string;
@@ -20,27 +20,17 @@ export type Strings = {
     software: string;
     saas: string;
     reports: string;
-    workspace: string;
     privacy: string;
     settings: string;
   };
   foot: {
-    background: string;
     updateReady: (version: string) => string;
-    updateRequired: string;
     restart: string;
-    update: string;
   };
   banners: {
     updateReady: (version: string) => string;
     updateReadyHint: string;
     restartNow: string;
-    updateRequired: (version: string | null) => string;
-    updateNow: string;
-    removed: (at: string) => string;
-    details: string;
-    paused: string;
-    pending: (workspace: string) => string;
     justUpdated: (version: string) => string;
     newSince: string;
   };
@@ -61,15 +51,9 @@ export type Strings = {
     os: string;
     osSupport: string;
     notAssessed: string;
-    workspace: string;
-    notConnected: string;
-    connect: string;
-    managed: string;
-    removed: string;
     version: string;
     needsAttention: string;
     noRisks: string;
-    fromWorkspace: string;
     today: string;
   };
   risks: {
@@ -119,29 +103,19 @@ export type Strings = {
     allowlist: string;
     allowlistNone: string;
     machineInUse: string;
-    workspaceInUse: string;
     chooseFile: string;
     stopUsing: string;
     allowlistError: (error: string) => string;
     machinePath: (path: string) => string;
-    share: (workspace: string) => string;
-    shareHint: string;
-    shareHeld: string;
     all: (count: number) => string;
     notAllowed: (count: number) => string;
     noneNotAllowed: string;
     none: string;
-    migration: string;
     footer: (date: string) => string;
     empty: string;
     ai: string;
   };
   reports: {
-    send: string;
-    sendThis: string;
-    sendHint: string;
-    signedInAs: (who: string, company: string | null) => string;
-    sendButton: string;
     save: string;
     language: string;
     formats: Record<"xlsx" | "html" | "csv", { label: string; hint: string }>;
@@ -149,147 +123,24 @@ export type Strings = {
     saving: string;
     saved: string;
     showInFolder: string;
-    emailInstead: string;
     noScan: string;
-  };
-  send: {
-    title: string;
-    signInTitle: string;
-    signInIntro: string;
-    signIn: string;
-    waiting: string;
-    codePlaceholder: string;
-    useCode: string;
-    signingIn: string;
-    signOut: string;
-    whatIsSent: string;
-    whySend: string;
-    learnMore: string;
-    observations: string;
-    viewReview: string;
-    device: string;
-    risks: string;
-    riskCounts: (high: number, medium: number, low: number) => string;
-    programs: string;
-    programCounts: (past: number, assessed: number, unknown: number) => string;
-    saas: string;
-    saasCounts: (found: number, notAllowed: number, browserCheck: boolean) => string;
-    scanned: string;
-    language: string;
-    file: string;
-    size: string;
-    fingerprint: string;
-    edited: string;
-    explain: string;
-    note: string;
-    send: string;
-    sending: string;
-    tryAgain: string;
-    sendEdited: string;
-    useScan: string;
-    received: string;
-    receivedDetail: (fileName: string, size: string, at: string) => string;
-    matches: string;
-    mismatch: (sha256: string) => string;
-    receipt: (id: string) => string;
-    done: string;
-  };
-  workspace: {
-    status: string;
-    notConnected: string;
-    connected: string;
-    pending: string;
-    managedBy: (workspace: string) => string;
-    workspace: string;
-    owner: string;
-    lastCheckin: string;
-    checkinNow: string;
-    programsSent: string;
-    softwareSent: (count: number, at: string) => string;
-    notSent: string;
-    setUpBy: string;
-    methods: Record<EnrollmentMethod, string>;
-    removedAt: string;
-    removedNote: string;
-    revokePending: (error: string | null) => string;
-    connectTitle: string;
-    connectHint: string;
-    signIn: string;
-    signInHint: string;
-    signInButton: string;
-    signingIn: string;
-    code: string;
-    codeHint: string;
-    codePlaceholder: string;
-    enterCode: string;
-    connect: string;
-    connecting: string;
-    shareUsage: string;
-    shareUsageHint: string;
-    usage: string;
-    usageToday: string;
-    noneToday: string;
-    pausedShort: string;
-    sharedFrom: (at: string, pending: number) => string;
-    disconnect: string;
-    disconnectHint: string;
-    managedNote: string;
-    lastError: (error: string) => string;
-    paused: string;
-    thisWorkspace: string;
-  };
-  join: {
-    title: (workspace: string) => string;
-    invitedBy: (who: string) => string;
-    forEmail: (email: string) => string;
-    shared: string;
-    sharedValue: string;
-    notShared: string;
-    notSharedValue: string;
-    usage: string;
-    usageValue: string;
-    shareUsage: string;
-    connect: string;
-    connecting: string;
-    loading: string;
-    invalid: string;
   };
   privacy: {
     leaves: string;
     leavesNothing: string;
-    leavesConnected: (workspace: string) => string;
-    appUsage: string;
-    shared: string;
-    notShared: string;
-    saas: string;
     updateChecks: string;
     updateHint: (at: string) => string;
     checksOff: string;
     managedOff: string;
     lastFailed: (error: string) => string;
-    sent: string;
-    nothingSent: string;
-    unconfirmed: string;
     details: string;
     leavesLocalLong: string;
-    leavesConnectedLong: string;
     readsTitle: string;
     readsShort: string;
     reads: string[];
     neverTitle: string;
     neverShort: string;
     never: string[];
-    viewsTitle: string;
-    viewsIntro: string;
-    viewsEmpty: string;
-    viewerUnnamed: string;
-    viewedDay: (day: string) => string;
-    viewedDays: (from: string, to: string) => string;
-    viewReason: (reason: string) => string;
-    viewsShown: (shown: number, total: number) => string;
-    viewsOffline: string;
-    viewsError: (error: string) => string;
-    viewsRetry: string;
   };
   settings: {
     appearance: string;
@@ -318,7 +169,6 @@ export type Strings = {
     nothingLeaves: string;
     steps: string[];
     seeResults: string;
-    connect: string;
   };
 };
 
@@ -340,29 +190,17 @@ export const STRINGS: Record<Lang, Strings> = {
       software: "Software",
       saas: "SaaS",
       reports: "Reports",
-      workspace: "Workspace",
       privacy: "Privacy",
       settings: "Settings",
     },
     foot: {
-      background: "Running in the background",
       updateReady: (version) => `Update ready (${version})`,
-      updateRequired: "Update required",
       restart: "Restart",
-      update: "Update",
     },
     banners: {
       updateReady: (version) => `Sanka Monitor ${version} is ready.`,
       updateReadyHint: "It installs when the app restarts.",
       restartNow: "Restart now",
-      updateRequired: (version) =>
-        `Update required. Your workspace needs version ${version ?? "a newer version"} or later. Sharing waits until then.`,
-      updateNow: "Update now",
-      removed: (at) => `Your workspace removed this computer on ${at}. Scans keep working here.`,
-      details: "Details",
-      paused:
-        "Your workspace paused Sanka Monitor. Nothing is collected or shared until it's turned back on.",
-      pending: (workspace) => `Connected to ${workspace}. Waiting for an admin to approve this computer.`,
       justUpdated: (version) => `Updated to Sanka Monitor ${version}.`,
       newSince: "New since the last scan",
     },
@@ -385,16 +223,10 @@ export const STRINGS: Record<Lang, Strings> = {
       os: "OS version",
       osSupport: "Support not assessed",
       notAssessed: "Not assessed",
-      workspace: "Workspace",
-      notConnected: "Not connected",
-      connect: "Connect…",
-      managed: "Managed",
-      removed: "Removed by your workspace",
       version: "Version",
       needsAttention: "Needs attention",
       noRisks:
         "No risks found in completed checks. Items marked Not assessed remain unknown; this is not a safety guarantee.",
-      fromWorkspace: "From your workspace",
       today: "Today",
     },
     risks: {
@@ -444,37 +276,27 @@ export const STRINGS: Record<Lang, Strings> = {
       browserCheck: "Browser check",
       browserHint: "Finds web apps in Chrome, Edge and Firefox history. Keeps only the last day used.",
       browserDetails:
-        "Off unless you turn it on. When it's on, each scan reads the history of Chrome, Edge and Firefox on this computer, and Safari's only if this Mac already gives Sanka Monitor Full Disk Access (the app never asks for it). It matches each site's name against Sanka Monitor's list of business SaaS. For each SaaS it finds, it keeps only the last day you used it and on how many of the last 30 days. Web addresses, page titles and the rest of your history are not stored, are never written to a report and never leave this computer. Turning it off deletes the results, and what you shared.",
+        "Off unless you turn it on. When it's on, each scan reads the history of Chrome, Edge and Firefox on this computer, and Safari's only if this Mac already gives Sanka Monitor Full Disk Access (the app never asks for it). It matches each site's name against Sanka Monitor's list of business SaaS. For each SaaS it finds, it keeps only the last day you used it and on how many of the last 30 days. Web addresses, page titles and the rest of your history are not stored, are never written to a report and never leave this computer. Turning it off deletes the results.",
       thisScan: (summary) => `This scan: ${summary}`,
       safariHint:
         "macOS lets an app read Safari's history only with Full Disk Access. Sanka Monitor doesn't ask for it, because that permission opens every file on this Mac.",
       allowlist: "Allowlist",
       allowlistNone: "None. Choose your company's file to mark SaaS as allowed or not.",
       machineInUse: "Your company's file, placed by device management",
-      workspaceInUse: "Your workspace's list, updated with each check-in",
       chooseFile: "Choose file…",
       stopUsing: "Stop using",
       allowlistError: (error) => `The allowlist couldn't be read, so no SaaS is judged: ${error}`,
       machinePath: (path) => `Device management places the company's file at ${path}.`,
-      share: (workspace) => `Share with ${workspace}`,
-      shareHint: "SaaS used in the last 30 days and the last day used. Never web addresses.",
-      shareHeld: "On hold: your workspace paused Sanka Monitor, or this app needs an update.",
       all: (count) => `All ${count}`,
       notAllowed: (count) => `Not allowed · ${count}`,
       noneNotAllowed: "No SaaS outside the allowlist.",
       none: "No SaaS from Sanka Monitor's catalog was found on this computer.",
-      migration: "Sanka migration page",
       footer: (date) =>
         `SaaS catalog checked ${date}. Only business SaaS in the catalog are matched; a site it doesn't list is never recorded.`,
       empty: "Scan this computer first.",
       ai: "AI",
     },
     reports: {
-      send: "Send to Sanka",
-      sendThis: "Send this scan",
-      sendHint: "Get an automated analysis from Sanka. Sending and your account are free.",
-      signedInAs: (who, company) => `Signed in as ${who}${company ? ` · ${company}` : ""}`,
-      sendButton: "Send to Sanka…",
       save: "Save a report",
       language: "Report language",
       formats: {
@@ -486,145 +308,19 @@ export const STRINGS: Record<Lang, Strings> = {
       saving: "Saving…",
       saved: "Saved on this computer",
       showInFolder: "Show in folder",
-      emailInstead: "Prefer to keep everything local? Save a report. Sending is optional.",
       noScan: "Scan this computer first.",
-    },
-    send: {
-      title: "Send this scan to Sanka",
-      signInTitle: "Sign in first",
-      signInIntro:
-        "Sending uses your Sanka account, so Sanka receives the report with your name, email address and company. Your browser opens; use Google, Microsoft or email, or create a free account.",
-      signIn: "Sign in…",
-      waiting: "Finish signing in in your browser. If the app doesn't come back by itself, paste the sign-in code.",
-      codePlaceholder: "Paste sign-in code",
-      useCode: "Sign in with code",
-      signingIn: "Signing in…",
-      signOut: "Sign out",
-      whatIsSent: "This is what Sanka receives, with the app version and the report ID:",
-      whySend: "Get an automated assessment to help prioritize fixes. Some issues need a simple update; others may benefit from a platform, workflow or code assessment. There is no obligation to buy.",
-      learnMore: "Why send a report?",
-      observations: "Scan observations sent for automated analysis (JSON)",
-      viewReview: "View analysis status and result",
-      device: "Device",
-      risks: "Risks",
-      riskCounts: (high, medium, low) => `${high} high · ${medium} medium · ${low} low`,
-      programs: "Programs",
-      programCounts: (past, assessed, unknown) => `${past} past support / ${assessed} assessed · ${unknown} not assessed`,
-      saas: "SaaS",
-      saasCounts: (found, notAllowed, browserCheck) =>
-        `${found} found (${notAllowed} not allowed)` + (browserCheck ? " · with last day used (browser check)" : ""),
-      scanned: "Scanned",
-      language: "Language",
-      file: "File",
-      size: "Size",
-      fingerprint: "SHA-256",
-      edited: "An edited workbook: sent byte for byte as you saved it, without counts.",
-      explain:
-        "Your free Sanka account identifies you and your company. Sanka automatically processes the report and shares only a minimized result with you and the relevant Sanka team, without manual approval; the raw report and private notes do not go directly to sales. Sending does not enable ongoing collection.",
-      note: "Note (optional)",
-      send: "Send",
-      sending: "Sending…",
-      tryAgain: "Try again",
-      sendEdited: "Send an edited workbook…",
-      useScan: "Send this scan instead",
-      received: "Received by Sanka for automated analysis",
-      receivedDetail: (fileName, size, at) => `${fileName} · ${size} · ${at}`,
-      matches: "The SHA-256 matches what this computer sent.",
-      mismatch: (sha256) =>
-        `Sanka's SHA-256 (${sha256}) does not confirm all the material shown. Check the connection and try again.`,
-      receipt: (id) => `Receipt ${id}`,
-      done: "Done",
-    },
-    workspace: {
-      status: "Status",
-      notConnected: "Not connected",
-      connected: "Connected",
-      pending: "Waiting for approval",
-      managedBy: (workspace) => `Managed by ${workspace} IT`,
-      workspace: "Workspace",
-      owner: "Owner",
-      lastCheckin: "Last check-in",
-      checkinNow: "Check in now",
-      programsSent: "Programs sent",
-      softwareSent: (count, at) => `${count} · ${at}`,
-      notSent: "Not sent yet",
-      setUpBy: "Set up by",
-      methods: {
-        code: "Enrollment code",
-        invite: "Invite link",
-        deployment_token: "Device management",
-        sign_in: "Sign-in",
-      },
-      removedAt: "Removed",
-      removedNote:
-        "Your workspace removed this computer, so Sanka Monitor deleted its usage history and credential here. Scans keep working.",
-      revokePending: (error) =>
-        `Disconnected, but your workspace hasn't confirmed yet. Sanka Monitor keeps only the credential and tries again every hour and at login.${error ? ` Last attempt: ${error}` : ""}`,
-      connectTitle: "Connect to your company",
-      connectHint:
-        "Only if your company uses Sanka Monitor. Connected computers send their security checks and installed programs. Invite links open here by themselves.",
-      signIn: "Sign in with your company",
-      signInHint: "Opens your browser to choose your workspace",
-      signInButton: "Sign in…",
-      signingIn: "Waiting for the browser…",
-      code: "Enrollment code",
-      codeHint: "From your IT admin",
-      codePlaceholder: "Paste enrollment code",
-      enterCode: "Enter code…",
-      connect: "Connect",
-      connecting: "Connecting…",
-      shareUsage: "Share which apps I use each day",
-      shareUsageHint: "Off by default. UTC days only, never durations. Turn it off any time.",
-      usage: "App usage",
-      usageToday: "Used today",
-      noneToday: "None recorded yet today",
-      pausedShort: "Paused by your workspace",
-      sharedFrom: (at, pending) => `Shared since ${at} · ${pending} waiting to upload`,
-      disconnect: "Disconnect…",
-      disconnectHint: "Removes this computer from your workspace and deletes its usage history here.",
-      managedNote: "Your company manages this connection, so it can't be disconnected here.",
-      lastError: (error) => `Last check-in failed: ${error}`,
-      paused:
-        "Paused by your workspace. Check-ins still send this computer's name, model, serial number and OS version, to learn when it's turned back on.",
-      thisWorkspace: "your workspace",
-    },
-    join: {
-      title: (workspace) => `Connect to ${workspace}?`,
-      invitedBy: (who) => `Invited by ${who}`,
-      forEmail: (email) => `Invite for ${email}`,
-      shared: "Shared",
-      sharedValue: "Security checks and installed programs",
-      notShared: "Not shared",
-      notSharedValue: "Files, browsing, screen, keystrokes",
-      usage: "App usage",
-      usageValue: "Only if you turn it on",
-      shareUsage: "Also share which apps I use each day (UTC days only, never durations)",
-      connect: "Connect",
-      connecting: "Connecting…",
-      loading: "Checking the invite…",
-      invalid: "This invite link doesn't work any more. Ask your IT admin for a new one.",
     },
     privacy: {
       leaves: "Leaves this computer",
       leavesNothing: "Nothing",
-      leavesConnected: (workspace) => `Security checks and installed programs, to ${workspace}`,
-      appUsage: "App usage",
-      shared: "Shared",
-      notShared: "Not shared",
-      saas: "SaaS",
       updateChecks: "Check for updates every hour",
       updateHint: (at) => `Sends nothing about this computer · last checked ${at}`,
       checksOff: "Off: install new versions yourself",
       managedOff: "Turned off by your company's device management",
       lastFailed: (error) => `Last check failed: ${error}`,
-      sent: "Sent from this computer",
-      nothingSent: "Nothing sent yet.",
-      unconfirmed: "delivery unconfirmed",
       details: "Details",
       leavesLocalLong:
-        "Nothing, unless you sign in and choose to share a report or reviewed Work History content. Scans and reports otherwise stay on this computer. To finish signing in, the app sends Sanka only a one-time sign-in code with its verifier, its version and whether this is a Mac or a Windows PC. Sending a report and signing out use a one-hour token, which the app gets in exchange for its credential (a device ID and secret) and its version. Signing out revokes the credential in Sanka, and a cancelled or replaced sign-in is revoked the same way. These requests and the reports you send are listed here, exactly as sent, with the code, verifier and secret hidden. When separately approved daily Work History sharing is off, the only automatic external request in local mode is the update check: it downloads the latest version number from release.sanka.com and sends nothing about this computer. If you enable daily sharing, the app also sends daily summaries for the fixed selection of apps and workflow descriptions you approved in Work History, with coverage information. It never adds new apps or descriptions automatically.",
-      leavesConnectedLong:
-        "This computer is connected to a workspace: check-ins send its security checks and installed programs, and app usage and the SaaS it used only if you turned that sharing on. Check-ins and uploads are listed here, exactly as sent, and so are your Sanka account's sign-in, token requests, sent reports and sign-out, with the sign-in code, its verifier and the device secret hidden. The token request that comes first each time the app contacts your workspace is not listed.",
+        "Sanka Monitor runs 100% locally on this computer. Scans, software, SaaS detections, reports and Work History never leave this computer and are never uploaded anywhere. The only network request this app makes is the optional update check, when enabled: it downloads the latest version manifest from release.sanka.com and sends nothing about this computer.",
       readsTitle: "What Sanka Monitor reads",
       readsShort: "Security settings and installed apps. Browser history only when the browser check is on.",
       reads: [
@@ -643,18 +339,6 @@ export const STRINGS: Record<Lang, Strings> = {
         "Where programs are installed, or the files on this computer",
         "How long any app was used",
       ],
-      viewsTitle: "Who viewed your app usage",
-      viewsIntro:
-        "When an IT admin opens your app usage (which apps, on which days), Sanka records when, who, the days and the reason they gave. Loaded from your workspace when you open this page.",
-      viewsEmpty: "No one has viewed it.",
-      viewerUnnamed: "An IT admin",
-      viewedDay: (day) => `Day viewed: ${day}`,
-      viewedDays: (from, to) => `Days viewed: ${from} – ${to}`,
-      viewReason: (reason) => `Reason: ${reason}`,
-      viewsShown: (shown, total) => `Showing the latest ${shown} of ${total}.`,
-      viewsOffline: "Couldn't reach your workspace. Check your network and try again.",
-      viewsError: (error) => `Couldn't load this list: ${error}`,
-      viewsRetry: "Try again",
     },
     settings: {
       appearance: "Appearance",
@@ -666,7 +350,7 @@ export const STRINGS: Record<Lang, Strings> = {
       weekly: "Weekly",
       lastRegular: (at) => `Last regular check: ${at}`,
       launchAtLogin: "Open at login",
-      launchHint: "Keeps check-ins running in the menu bar",
+      launchHint: "Keeps regular checks running in the menu bar",
       reportLanguage: "Report language",
       language: "Language",
       languageSystem: "System",
@@ -680,10 +364,9 @@ export const STRINGS: Record<Lang, Strings> = {
     first: {
       title: "Check this computer for IT risks",
       body: "Sanka Monitor reads this computer's security settings and programs and checks them against vendor support dates.",
-      nothingLeaves: "Nothing leaves this computer unless you send a report or your company connects it.",
+      nothingLeaves: "Everything runs locally on this computer. No scan data leaves this computer.",
       steps: ["Security settings", "Installed programs", "Vendor support dates", "SaaS from desktop apps"],
       seeResults: "See results",
-      connect: "My company uses Sanka Monitor",
     },
   },
   ja: {
@@ -703,28 +386,17 @@ export const STRINGS: Record<Lang, Strings> = {
       software: "ソフトウェア",
       saas: "SaaS",
       reports: "レポート",
-      workspace: "ワークスペース",
       privacy: "プライバシー",
       settings: "設定",
     },
     foot: {
-      background: "バックグラウンドで実行中",
       updateReady: (version) => `アップデートの準備完了（${version}）`,
-      updateRequired: "アップデートが必要です",
       restart: "再起動",
-      update: "更新",
     },
     banners: {
       updateReady: (version) => `Sanka Monitor ${version} の準備ができました。`,
       updateReadyHint: "アプリを再起動するとインストールされます。",
       restartNow: "今すぐ再起動",
-      updateRequired: (version) =>
-        `アップデートが必要です。ワークスペースはバージョン ${version ?? "の新しいバージョン"}以降を求めています。それまで共有を停止します。`,
-      updateNow: "今すぐ更新",
-      removed: (at) => `ワークスペースが ${at} にこのPCを削除しました。スキャンは引き続き使えます。`,
-      details: "詳細",
-      paused: "ワークスペースがSanka Monitorを一時停止しています。再開されるまで、何も収集・共有しません。",
-      pending: (workspace) => `${workspace}に接続しました。管理者の承認を待っています。`,
       justUpdated: (version) => `Sanka Monitor ${version} にアップデートしました。`,
       newSince: "前回のスキャン以降の新しいリスク",
     },
@@ -746,16 +418,10 @@ export const STRINGS: Record<Lang, Strings> = {
       os: "OSのバージョン",
       osSupport: "サポート状況は未判定",
       notAssessed: "未判定",
-      workspace: "ワークスペース",
-      notConnected: "未接続",
-      connect: "接続…",
-      managed: "管理対象",
-      removed: "ワークスペースにより削除",
       version: "バージョン",
       needsAttention: "対応が必要",
       noRisks:
         "判定済みの項目にリスクは見つかりませんでした。未判定の項目は状況が不明であり、安全を保証するものではありません。",
-      fromWorkspace: "ワークスペースからのお知らせ",
       today: "今日",
     },
     risks: {
@@ -804,37 +470,27 @@ export const STRINGS: Record<Lang, Strings> = {
       browserCheck: "ブラウザーの確認",
       browserHint: "Chrome、Edge、Firefoxの閲覧履歴からWebアプリを見つけます。残すのは最終利用日だけです。",
       browserDetails:
-        "オンにしない限り行いません。オンにすると、スキャンのたびにこのPCのChrome、Edge、Firefoxの閲覧履歴を読み取ります。Safariは、このMacでSanka Monitorにフルディスクアクセスがすでに許可されている場合だけ読み取ります（アプリから許可を求めることはありません）。サイト名をSanka MonitorのビジネスSaaSの一覧と照合し、見つかったSaaSごとに、最後に使った日と、直近30日のうち使った日数だけを残します。URL、ページのタイトル、その他の閲覧履歴は保存せず、レポートにも書き込まず、このPCの外に出しません。オフにすると、結果と共有した内容を削除します。",
+        "オンにしない限り行いません。オンにすると、スキャンのたびにこのPCのChrome、Edge、Firefoxの閲覧履歴を読み取ります。Safariは、このMacでSanka Monitorにフルディスクアクセスがすでに許可されている場合だけ読み取ります（アプリから許可を求めることはありません）。サイト名をSanka MonitorのビジネスSaaSの一覧と照合し、見つかったSaaSごとに、最後に使った日と、直近30日のうち使った日数だけを残します。URL、ページのタイトル、その他の閲覧履歴は保存せず、レポートにも書き込まず、このPCの外に出しません。オフにすると、結果を削除します。",
       thisScan: (summary) => `このスキャン：${summary}`,
       safariHint:
         "macOSでは、フルディスクアクセスを許可したアプリだけがSafariの閲覧履歴を読み取れます。この許可はMac内のすべてのファイルを開けるようにするため、Sanka Monitorからは求めません。",
       allowlist: "許可リスト",
       allowlistNone: "なし。会社のファイルを選ぶと、SaaSが許可されているかを判定します。",
       machineInUse: "デバイス管理で配布された会社のファイル",
-      workspaceInUse: "ワークスペースのリスト（チェックインのたびに更新）",
       chooseFile: "ファイルを選択…",
       stopUsing: "使用をやめる",
       allowlistError: (error) => `許可リストを読み取れないため、SaaSを判定していません：${error}`,
       machinePath: (path) => `デバイス管理で配布する場合の場所：${path}`,
-      share: (workspace) => `${workspace}と共有`,
-      shareHint: "直近30日に使ったSaaSと最終利用日。URLは送信しません。",
-      shareHeld: "保留中です。ワークスペースがSanka Monitorを一時停止しているか、このアプリの更新が必要です。",
       all: (count) => `すべて ${count}`,
       notAllowed: (count) => `未許可 · ${count}`,
       noneNotAllowed: "許可リストにないSaaSはありません。",
       none: "このPCでは、Sanka MonitorのカタログにあるSaaSは見つかりませんでした。",
-      migration: "Sankaの移行ページ",
       footer: (date) =>
         `SaaSカタログの確認日：${date}。カタログにあるビジネスSaaSだけを照合し、カタログにないサイトは記録しません。`,
       empty: "先にこのPCをスキャンしてください。",
       ai: "AI",
     },
     reports: {
-      send: "Sankaに送信",
-      sendThis: "このスキャンを送信",
-      sendHint: "Sankaに確認を依頼できます。アカウントも送信も無料です。",
-      signedInAs: (who, company) => `${who}${company ? `（${company}）` : ""}としてサインイン中`,
-      sendButton: "Sankaに送信…",
       save: "レポートを保存",
       language: "レポートの言語",
       formats: {
@@ -846,146 +502,19 @@ export const STRINGS: Record<Lang, Strings> = {
       saving: "保存中…",
       saved: "このPCに保存したレポート",
       showInFolder: "フォルダーで表示",
-      emailInstead: "このPC内だけに保存する場合は、レポートを保存してください。送信は任意です。",
       noScan: "先にこのPCをスキャンしてください。",
-    },
-    send: {
-      title: "このスキャンをSankaに送信",
-      signInTitle: "先にサインインしてください",
-      signInIntro:
-        "送信にはSankaのアカウントを使います。Sankaは、あなたの名前、メールアドレス、会社名とあわせてレポートを受け取ります。ブラウザーが開くので、Google、Microsoft、メールアドレスのいずれかでサインインするか、無料のアカウントを作成してください。",
-      signIn: "サインイン…",
-      waiting:
-        "ブラウザーでサインインを完了してください。アプリに自動で戻らない場合は、サインインコードを貼り付けてください。",
-      codePlaceholder: "サインインコードを貼り付け",
-      useCode: "コードでサインイン",
-      signingIn: "サインイン中…",
-      signOut: "サインアウト",
-      whatIsSent: "Sankaが受け取るのは、次の内容と、アプリのバージョン、レポートのIDです。",
-      whySend: "スキャン結果を自動で分析し、対応すべき項目を確認できます。更新だけで対応できる場合も、システム移行、ワークフローやコードの確認が役立つ場合もあります。購入の義務はありません。",
-      learnMore: "レポートを送信する理由",
-      observations: "自動分析に送信するスキャン結果（JSON）",
-      viewReview: "分析状況と結果を見る",
-      device: "デバイス",
-      risks: "リスク",
-      riskCounts: (high, medium, low) => `高 ${high}・中 ${medium}・低 ${low}`,
-      programs: "ソフトウェア",
-      programCounts: (past, assessed, unknown) => `判定済み ${assessed}件中 ${past}件がサポート終了 · 未判定 ${unknown}件`,
-      saas: "SaaS",
-      saasCounts: (found, notAllowed, browserCheck) =>
-        `${found}件（未許可 ${notAllowed}件）` + (browserCheck ? "・最終利用日を含む（ブラウザーの確認）" : ""),
-      scanned: "スキャン日時",
-      language: "言語",
-      file: "ファイル",
-      size: "サイズ",
-      fingerprint: "SHA-256",
-      edited: "編集したブックです。保存した内容のまま送信し、件数は送りません。",
-      explain:
-        "無料のSankaアカウントで送信者と会社を確認します。レポートを自動で分析し、担当者による承認を待たずに、必要最小限の結果をお客様と Sanka の担当者に共有します。元のレポートやメモを直接渡しません。送信しても継続的な収集は有効になりません。",
-      note: "メモ（任意）",
-      send: "送信",
-      sending: "送信中…",
-      tryAgain: "もう一度送信",
-      sendEdited: "編集したブックを送る…",
-      useScan: "このスキャンを送る",
-      received: "Sankaが自動分析用に受け取りました",
-      receivedDetail: (fileName, size, at) => `${fileName} · ${size} · ${at}`,
-      matches: "SHA-256は、このPCが送信した内容と一致しています。",
-      mismatch: (sha256) =>
-        `Sankaが記録したSHA-256（${sha256}）が、表示した送信内容と一致しません。接続を確認して、もう一度送信してください。`,
-      receipt: (id) => `受付番号 ${id}`,
-      done: "閉じる",
-    },
-    workspace: {
-      status: "状態",
-      notConnected: "未接続",
-      connected: "接続中",
-      pending: "承認待ち",
-      managedBy: (workspace) => `${workspace}のIT部門が管理`,
-      workspace: "ワークスペース",
-      owner: "利用者",
-      lastCheckin: "最終チェックイン",
-      checkinNow: "今すぐチェックイン",
-      programsSent: "送信したソフトウェア",
-      softwareSent: (count, at) => `${count}件 · ${at}`,
-      notSent: "まだ送信していません",
-      setUpBy: "接続方法",
-      methods: {
-        code: "登録コード",
-        invite: "招待リンク",
-        deployment_token: "デバイス管理",
-        sign_in: "サインイン",
-      },
-      removedAt: "削除日時",
-      removedNote:
-        "ワークスペースがこのPCを削除したため、Sanka Monitorはこのコンピューター内の利用履歴と認証情報を削除しました。スキャンは引き続き使えます。",
-      revokePending: (error) =>
-        `接続を解除しましたが、ワークスペースの確認がまだです。Sanka Monitorは認証情報だけを残し、1時間ごととログイン時に再試行します。${error ? `前回の試行：${error}` : ""}`,
-      connectTitle: "会社に接続",
-      connectHint:
-        "会社がSanka Monitorを使っている場合だけ接続してください。接続したPCは、セキュリティチェックとインストール済みのソフトウェアを送信します。招待リンクはこの画面で自動的に開きます。",
-      signIn: "会社のアカウントでサインイン",
-      signInHint: "ブラウザーが開き、ワークスペースを選べます",
-      signInButton: "サインイン…",
-      signingIn: "ブラウザーを待っています…",
-      code: "登録コード",
-      codeHint: "IT管理者から受け取ったコード",
-      codePlaceholder: "登録コードを貼り付け",
-      enterCode: "コードを入力…",
-      connect: "接続",
-      connecting: "接続中…",
-      shareUsage: "日ごとに使ったアプリを共有する",
-      shareUsageHint: "初期設定はオフです。共有するのはUTCの日付だけで、利用時間は共有しません。いつでもオフにできます。",
-      usage: "アプリの利用",
-      usageToday: "今日使ったアプリ",
-      noneToday: "今日はまだ記録がありません",
-      pausedShort: "ワークスペースにより一時停止中",
-      sharedFrom: (at, pending) => `${at}から共有中 · アップロード待ち ${pending}件`,
-      disconnect: "接続を解除…",
-      disconnectHint: "ワークスペースからこのPCを削除し、PC内の利用履歴を削除します。",
-      managedNote: "この接続は会社が管理しているため、ここでは解除できません。",
-      lastError: (error) => `前回のチェックインに失敗しました：${error}`,
-      paused:
-        "ワークスペースにより一時停止中です。再開を知るため、チェックインではこのPCの名前・機種・シリアル番号・OSのバージョンだけを送信します。",
-      thisWorkspace: "ワークスペース",
-    },
-    join: {
-      title: (workspace) => `${workspace}に接続しますか？`,
-      invitedBy: (who) => `招待者：${who}`,
-      forEmail: (email) => `${email}への招待`,
-      shared: "共有する情報",
-      sharedValue: "セキュリティチェック、インストール済みのソフトウェア",
-      notShared: "共有しない情報",
-      notSharedValue: "ファイル、閲覧履歴、画面、キー入力",
-      usage: "アプリの利用",
-      usageValue: "オンにした場合だけ",
-      shareUsage: "日ごとに使ったアプリも共有する（UTCの日付だけで、利用時間は共有しません）",
-      connect: "接続",
-      connecting: "接続中…",
-      loading: "招待を確認しています…",
-      invalid: "この招待リンクは使えなくなっています。IT管理者に新しいリンクを依頼してください。",
     },
     privacy: {
       leaves: "PCの外に出る情報",
       leavesNothing: "なし",
-      leavesConnected: (workspace) => `セキュリティチェックとインストール済みのソフトウェアを${workspace}へ`,
-      appUsage: "アプリの利用",
-      shared: "共有中",
-      notShared: "共有していません",
-      saas: "SaaS",
       updateChecks: "1時間ごとにアップデートを確認する",
       updateHint: (at) => `このPCの情報は送信しません · 前回の確認：${at}`,
       checksOff: "オフ：新しいバージョンはご自身でインストールしてください",
       managedOff: "会社のデバイス管理によりオフになっています",
       lastFailed: (error) => `前回の確認に失敗しました：${error}`,
-      sent: "このPCから送信した内容",
-      nothingSent: "まだ何も送信していません。",
-      unconfirmed: "配信未確認",
       details: "詳細",
       leavesLocalLong:
-        "レポートや確認済みの作業履歴を共有するためにサインインし、送信を選択した場合を除き、端末の情報は送信しません。スキャン結果とレポートは、それ以外ではこのPCに残ります。サインインを完了するためにアプリがSankaに送るのは、ワンタイムのサインインコードとその検証用の値、アプリのバージョン、MacかWindowsかの区別だけです。レポートの送信とサインアウトには1時間有効なトークンを使い、アプリはトークンを受け取るために、認証情報（デバイスIDとシークレット）とアプリのバージョンを送ります。サインアウトでは、Sankaでその認証情報を無効にします。途中でキャンセルしたり、やり直したりしたサインインの認証情報も、同じように無効にします。これらの通信と送信したレポートは、ここに送信したとおり表示します（サインインコード、検証用の値、シークレットは伏せて表示します）。作業履歴の日次共有をオフにしているローカルモードでは、自動で行う外部通信はアップデートの確認だけです。release.sanka.com から最新のバージョン番号を取得し、このPCの情報は送信しません。別途同意して日次共有を有効にすると、作業履歴で承認した固定のアプリとワークフローの説明を対象に、記録範囲の情報を含む日次の要約も送信します。新しいアプリや説明が自動的に追加されることはありません。",
-      leavesConnectedLong:
-        "このPCはワークスペースに接続しています。チェックインでセキュリティチェックとインストール済みのソフトウェアを送信し、アプリの利用データと使ったSaaSは、それぞれ共有をオンにした場合だけ送信します。チェックインとアップロードに加え、Sankaのアカウントで行うサインイン、トークンの要求、レポートの送信、サインアウトも、ここに送信したとおり表示します（サインインコード、検証用の値、シークレットは伏せて表示します）。ワークスペースと通信するたびに最初に行うトークンの要求は表示しません。",
+        "Sanka MonitorはこのPC内だけで完結して動作します。スキャン結果、ソフトウェア一覧、SaaSの検出結果、レポート、作業履歴がこのPCの外に送信されることはありません。このアプリが行う外部通信は、有効にしている場合のアップデート確認のみです。release.sanka.com から最新のバージョン情報を取得し、このPCの情報は送信しません。",
       readsTitle: "Sanka Monitorが読み取る情報",
       readsShort: "セキュリティ設定とインストール済みのアプリ。閲覧履歴はブラウザーの確認がオンの場合だけです。",
       reads: [
@@ -1004,18 +533,6 @@ export const STRINGS: Record<Lang, Strings> = {
         "ソフトウェアのインストール先、このPC内のファイル",
         "アプリの利用時間",
       ],
-      viewsTitle: "アプリの利用データを開いた人",
-      viewsIntro:
-        "IT管理者があなたのアプリの利用データ（どの日にどのアプリを使ったか）を開くと、Sankaは日時、開いた人、対象の期間、入力された理由を記録します。この画面を開いたときにワークスペースから読み込みます。",
-      viewsEmpty: "まだ誰も開いていません。",
-      viewerUnnamed: "IT管理者",
-      viewedDay: (day) => `対象の日：${day}`,
-      viewedDays: (from, to) => `対象の期間：${from}〜${to}`,
-      viewReason: (reason) => `理由：${reason}`,
-      viewsShown: (shown, total) => `最新の${shown}件を表示しています（全${total}件）。`,
-      viewsOffline: "ワークスペースに接続できませんでした。ネットワークを確認して、もう一度お試しください。",
-      viewsError: (error) => `この一覧を読み込めませんでした：${error}`,
-      viewsRetry: "再読み込み",
     },
     settings: {
       appearance: "表示",
@@ -1027,7 +544,7 @@ export const STRINGS: Record<Lang, Strings> = {
       weekly: "毎週",
       lastRegular: (at) => `前回の定期チェック：${at}`,
       launchAtLogin: "ログイン時に開く",
-      launchHint: "メニューバーに常駐してチェックインを続けます",
+      launchHint: "メニューバーに常駐して定期チェックを実行します",
       reportLanguage: "レポートの言語",
       language: "言語",
       languageSystem: "システム",
@@ -1041,10 +558,9 @@ export const STRINGS: Record<Lang, Strings> = {
     first: {
       title: "このPCのITリスクを確認します",
       body: "Sanka Monitorは、このPCのセキュリティ設定とソフトウェアを読み取り、提供元のサポート期限と照らし合わせます。",
-      nothingLeaves: "レポートを送信するか、会社が接続しない限り、データはこのPCの外に出ません。",
+      nothingLeaves: "処理はすべてこのPC内で完結します。スキャン結果が外部に送信されることはありません。",
       steps: ["セキュリティ設定", "インストール済みのソフトウェア", "提供元のサポート期限", "デスクトップアプリのSaaS"],
       seeResults: "結果を見る",
-      connect: "会社でSanka Monitorを使っている",
     },
   },
 };
@@ -1090,18 +606,6 @@ export function formatWhen(iso: string | null, lang: Lang): string {
   return formatTime(iso, lang);
 }
 
-/** A calendar day (YYYY-MM-DD) in the app's language, on that day wherever the computer is. */
-export function formatDay(day: string, lang: Lang): string {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day);
-  if (!match) return day;
-  const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
-  return date.toLocaleDateString(lang === "ja" ? "ja-JP" : "en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
-}
-
 export const CONTEXT_STRINGS = {
   en: {
     detectedCount: (count: number) => `${count} repeated ${count === 1 ? "task needs" : "tasks need"} your review`,
@@ -1109,23 +613,23 @@ export const CONTEXT_STRINGS = {
     reviewTasks: "Review tasks",
     reviewTask: "Review detected task",
     sameTask: "Do these actions belong to one task?",
-    reviewExplanation: "Monitor grouped these actions because they repeat. Confirm the task or dismiss the suggestion. This does not start automation or share your activity.",
+    reviewExplanation: "Monitor grouped these actions because they repeat. Confirm the task or dismiss the suggestion. This does not start automation or send your activity anywhere.",
     confirmTask: "Yes, save this task",
-    taskSaved: "Task saved on this device. Nothing was shared.",
+    taskSaved: "Task saved on this device.",
     notTask: "Not one task",
     dismissed: "Suggestion hidden for 30 days. Your activity history is kept.",
     adjustDetails: "Adjust details (optional)",
-    savedTaskHint: "These tasks stay on this device. Sharing for Sanka recommendations is a separate choice.",
+    savedTaskHint: "These tasks stay on this device until you edit or delete them.",
     pendingCount: (count: number) => `${count} to review`,
     noCandidates: "No tasks to review",
     searchActivity: "Search apps or actions",
     noMatches: "No matching activity. Try another app or action.",
     exportHistory: "Save local copy",
     exportHint: "Save all retained activity and tasks as JSON. The file is not encrypted; choose a private location.",
-    exported: "Local copy saved. Nothing was uploaded.",
+    exported: "Local copy saved.",
     title: "Work History",
     intro: "Your activity stays here. Monitor finds repeated tasks for you to review.",
-    privacy: "History stored in Monitor is encrypted. Activity records are deleted after 48 hours. Repeated activity summaries last 30 days. Saved tasks stay until you delete them. Cloud copies last up to 90 days and are deleted separately.",
+    privacy: "History stored in Monitor is encrypted and stays on this device. Activity records are deleted after 48 hours. Repeated activity summaries last 30 days. Saved tasks stay until you delete them.",
     support: "Supports Google Sheets in Chrome or Edge with the Sanka Monitor extension, TextEdit on macOS, and classic Notepad on Windows. Excel, Store Notepad and other apps are not supported yet. Recorded actions suggest activity; they do not confirm that a task was completed.",
     permission: "Native apps need Accessibility permission on macOS or accessible controls on Windows. No screenshots, audio, document or cell contents, titles, URLs, keystrokes or clipboard are recorded. Recording pauses when you lock, sleep, switch users or restart Monitor. Resume it here when you are ready.",
     ownLogin: "This computer login is only used by me",
@@ -1142,7 +646,7 @@ export const CONTEXT_STRINGS = {
     restoreStorage: "Restore secure storage access",
     storageRestored: "Access checked. Select your apps and start recording when you are ready.",
     register: "Connect a browser",
-    registration: "Use the same Sanka Monitor extension for browser activity and workspace guidance. Local history needs no account or enrollment code.",
+    registration: "Use the Sanka Monitor browser extension to record supported browser activity locally on this computer.",
     installExtension: "Install Sanka Monitor from the Chrome Web Store, or update your existing extension.",
     connectExtension: "Connect the browser you use below. This only links it to the desktop app on this computer.",
     enableExtension: "Select Google Sheets above and start recording. In the extension, allow Google Sheets access. If Chrome closes the panel, reopen it and choose Record Google Sheets.",
@@ -1176,62 +680,24 @@ export const CONTEXT_STRINGS = {
     no: "No",
     save: "Save changes",
     delete: "Delete",
-    deleteSequence: "Delete this activity",
-    sharing: "Choose what to share",
-    sharingHint: "Choose apps and reviewed tasks for Sanka recommendations. Reviewing a task locally does not share it.",
-    selectApps: "Apps to include",
-    personal: "Only me",
-    company: "Company admins",
-    includeScan: "Include the latest device security scan",
-    scanLabel: "Device security scan",
-    preview: "Review before sharing",
-    reviewTitle: "Review your selection",
-    send: "Share with Sanka Monitor",
-    recurring: "Start daily sharing",
-    recurringTitle: "Share this selection daily",
-    recurringHint: "Daily sharing sends only these apps and task details to company admins. Activity sequences and scans are excluded. To change the selection, stop sharing and review it again. Signing out or restarting Monitor stops daily sharing.",
-    recurringOn: "Daily sharing is on for this session.",
-    revocationPending: "Daily sharing has stopped on this device. Cloud removal is not confirmed. Retry Stop sharing and delete to complete it.",
-    revoke: "Stop sharing and delete",
-    remoteHint: "Stops all Work History sharing and deletes its cloud copies. Local history is kept. If the request fails, try again to confirm removal.",
-    result: "View recommendations",
-    received: "Shared with Sanka Monitor",
-    removeRemote: "Delete this cloud copy",
     refresh: "Refresh",
-    selectedEpisodes: "Activity sequences",
-    cancel: "Change selection",
-    disclosure: "Company admins can see your name and selected information. They must record a reason to open it. Sharing here does not send a request to a Sanka representative.",
-    personalHint: "Only you can view this information in Sanka Monitor. Company admins cannot access it.",
     working: "Updating…",
-    localOnly: "Sign in from Reports to share. You can keep using local history without an account.",
-    signIn: "Open Reports",
-    audience: "Who can view this?",
     permissions: "Supported apps and permissions",
     privacyTitle: "Storage and privacy",
     manageCapture: "Manage recording",
     sections: "Work History sections",
     activity: "Activity",
     workflowsTab: "Repeated tasks",
-    sharingTab: "Sharing",
     settingsTab: "Settings",
     noActivity: "No activity recorded yet",
     noActivityHint: "Choose your apps and start recording. Supported actions will appear here.",
     workflowHint: "Monitor found these sequences in your activity. Check whether each one represents a task you repeat.",
-    noWorkflows: "Tasks you confirm appear here. You can keep them for yourself or choose to share them for recommendations.",
+    noWorkflows: "Tasks you confirm appear here for your own review and local JSON export.",
     workflowApps: "Apps used in this task",
-    none: "None selected",
-    included: "Included",
-    notIncluded: "Not included",
-    technicalDetails: "View full shared data",
-    technicalHint: "This is the complete data that will be sent. The checksum identifies this exact copy.",
-    cloudRetention: "Shared information is kept for up to 90 days. You can delete it sooner.",
-    loginRequired: "Confirm that this computer login is only yours in Settings before sharing.",
-    manageSharing: "Manage cloud copies",
     eraseTitle: "Delete local data",
-    eraseHint: "Deletes activity and tasks stored in Monitor. Exported files stay where you saved them. Manage cloud copies separately in Sharing.",
+    eraseHint: "Deletes activity and tasks stored in Monitor. Exported files stay where you saved them.",
     selectedCount: (count: number) => `${count} selected`,
     repetitions: (count: number, days: number) => `${count} ${count === 1 ? "time" : "times"} over ${days} ${days === 1 ? "day" : "days"}`,
-    sequenceCount: (count: number) => `${count} ${count === 1 ? "sequence" : "sequences"} selected`,
     editNamed: (name: string) => `Edit ${name}`,
     deleteNamed: (name: string) => `Delete ${name}`,
   },
@@ -1241,23 +707,23 @@ export const CONTEXT_STRINGS = {
     reviewTasks: "作業を確認",
     reviewTask: "見つかった作業を確認",
     sameTask: "これらは1つの作業ですか？",
-    reviewExplanation: "繰り返される操作をMonitorがまとめました。1つの作業として保存するか、候補から外してください。自動化や情報の共有は開始しません。",
+    reviewExplanation: "繰り返される操作をMonitorがまとめました。1つの作業として保存するか、候補から外してください。自動化や外部への送信は行いません。",
     confirmTask: "はい、この作業を保存",
-    taskSaved: "作業をこの端末に保存しました。共有はしていません。",
+    taskSaved: "作業をこの端末に保存しました。",
     notTask: "1つの作業ではない",
     dismissed: "この候補を30日間非表示にしました。操作履歴は削除していません。",
     adjustDetails: "詳細を調整（任意）",
-    savedTaskHint: "確認した作業は端末内に保存します。Sankaへの共有は別途選択できます。",
+    savedTaskHint: "確認した作業は編集または削除するまでこの端末内に保存します。",
     pendingCount: (count: number) => `未確認 ${count}件`,
     noCandidates: "未確認の作業はありません",
     searchActivity: "アプリ・操作を検索",
     noMatches: "該当する記録がありません。別のアプリや操作で検索してください。",
     exportHistory: "端末にコピーを保存",
     exportHint: "保存期間内の操作履歴と作業をすべてJSON形式で保存します。暗号化されないため、安全な場所を選んでください。",
-    exported: "端末にコピーを保存しました。アップロードはしていません。",
+    exported: "端末にコピーを保存しました。",
     title: "作業履歴",
     intro: "操作履歴はこの端末内に保存します。Monitorが繰り返す作業を見つけ、確認をお手伝いします。",
-    privacy: "Monitor内の履歴は暗号化して保存し、操作の記録は48時間後に削除します。繰り返しの操作の概要は30日間、保存した作業は削除するまで保持します。クラウドのコピーは最長90日間保存し、端末内の履歴とは別に削除します。",
+    privacy: "Monitor内の履歴は暗号化してこの端末内に保存します。操作の記録は48時間後に削除し、繰り返しの操作の概要は30日間、保存した作業は削除するまで保持します。",
     support: "拡張機能を使用するChrome・Edge上のGoogle Sheets、macOSのTextEdit、Windowsの従来版Notepadに対応しています。Excel、Store版Notepad、その他のアプリは未対応です。操作の記録は、作業の完了を示すものではありません。",
     permission: "ネイティブアプリの記録には、macOSのアクセシビリティ権限、またはWindowsで取得可能な操作情報が必要です。画面、音声、文書・セルの内容、タイトル、URL、キー入力、クリップボードは記録しません。ロック、スリープ、ユーザーの切り替え、Monitorの再起動時は一時停止します。準備ができたら、ここで再開してください。",
     ownLogin: "この端末のログインは自分だけが使用しています",
@@ -1274,7 +740,7 @@ export const CONTEXT_STRINGS = {
     restoreStorage: "保存領域へのアクセスを復旧",
     storageRestored: "アクセスを確認しました。アプリを選び、準備ができたら記録を開始してください。",
     register: "ブラウザを接続",
-    registration: "ブラウザの操作記録とワークスペースのガイドは、同じSanka Monitor拡張機能を使用します。端末内の履歴にアカウントや登録コードは不要です。",
+    registration: "対応するブラウザの操作をこの端末内に記録するには、Sanka Monitorの拡張機能を使用します。",
     installExtension: "ChromeウェブストアからSanka Monitorをインストールするか、既存の拡張機能を更新します。",
     connectExtension: "下のボタンで使用するブラウザを接続します。この端末のデスクトップアプリとの接続のみを行います。",
     enableExtension: "上でGoogle Sheetsを選択し、記録を開始します。拡張機能でGoogle Sheetsへのアクセスを許可してください。パネルが閉じた場合は開き直し、「Google Sheetsを記録」を選択します。",
@@ -1308,62 +774,24 @@ export const CONTEXT_STRINGS = {
     no: "いいえ",
     save: "変更を保存",
     delete: "削除",
-    deleteSequence: "この操作記録を削除",
-    sharing: "共有する情報を選択",
-    sharingHint: "Sankaに分析してほしいアプリと確認済みの作業を選択します。端末内で作業を確認するだけでは共有されません。",
-    selectApps: "含めるアプリ",
-    personal: "自分のみ",
-    company: "会社の管理者",
-    includeScan: "最新の端末セキュリティスキャンを含める",
-    scanLabel: "端末セキュリティスキャン",
-    preview: "共有内容を確認",
-    reviewTitle: "選択した内容を確認",
-    send: "Sanka Monitorと共有",
-    recurring: "日次共有を開始",
-    recurringTitle: "この内容を毎日共有",
-    recurringHint: "選択したアプリと作業の詳細のみを会社の管理者に日次共有します。操作の流れとスキャン結果は含みません。選択を変更するには、共有を停止して内容を再確認してください。サインアウトやMonitorの再起動でも日次共有は停止します。",
-    recurringOn: "今回の起動中は日次共有が有効です。",
-    revocationPending: "端末からの日次共有は停止しました。クラウドの削除は未確認です。「共有を停止して削除」を再試行してください。",
-    revoke: "共有を停止して削除",
-    remoteHint: "作業履歴の共有をすべて停止し、クラウドのコピーを削除します。端末内の履歴は残ります。失敗した場合は再試行して削除を確認してください。",
-    result: "改善の提案を確認",
-    received: "Sanka Monitorに共有しました",
-    removeRemote: "このクラウドのコピーを削除",
     refresh: "更新",
-    selectedEpisodes: "操作の流れ",
-    cancel: "選択を変更",
-    disclosure: "会社の管理者は、氏名と選択した情報を確認できます。閲覧には理由の記録が必要です。ここでの共有はSanka担当者への相談依頼にはなりません。",
-    personalHint: "Sanka Monitorで自分だけが閲覧できます。会社の管理者には共有されません。",
     working: "更新中…",
-    localOnly: "共有するにはレポート画面からサインインしてください。端末内の履歴はアカウントなしで利用できます。",
-    signIn: "レポートを開く",
-    audience: "閲覧できる人",
     permissions: "対応アプリと権限",
     privacyTitle: "保存期間とプライバシー",
     manageCapture: "記録を設定",
     sections: "作業履歴の表示",
     activity: "操作履歴",
     workflowsTab: "繰り返す作業",
-    sharingTab: "共有",
     settingsTab: "設定",
     noActivity: "まだ操作の記録はありません",
     noActivityHint: "アプリを選択して記録を開始すると、対応する操作がここに表示されます。",
     workflowHint: "記録された操作から、繰り返している可能性がある作業を見つけました。それぞれが1つの作業か確認してください。",
-    noWorkflows: "確認した作業をここに保存します。自分で振り返ることも、選択してSankaに共有することもできます。",
+    noWorkflows: "確認した作業をここに保存します。後から見直したり、JSONとして端末に保存したりできます。",
     workflowApps: "この作業で使うアプリ",
-    none: "選択なし",
-    included: "含める",
-    notIncluded: "含めない",
-    technicalDetails: "共有するすべてのデータを表示",
-    technicalHint: "送信するデータの全体です。チェックサムで、このコピーと一致することを確認できます。",
-    cloudRetention: "共有した情報は最長90日間保存します。いつでも削除できます。",
-    loginRequired: "共有する前に、設定でこの端末のログインが自分専用であることを確認してください。",
-    manageSharing: "クラウドのコピーを管理",
     eraseTitle: "端末内のデータを削除",
-    eraseHint: "Monitor内の操作履歴と作業を削除します。エクスポートしたファイルは保存先に残ります。クラウドのコピーは「共有」から別途管理します。",
+    eraseHint: "Monitor内の操作履歴と作業を削除します。エクスポートしたファイルは保存先に残ります。",
     selectedCount: (count: number) => `${count}件を選択中`,
     repetitions: (count: number, days: number) => `${days}日間で${count}回`,
-    sequenceCount: (count: number) => `${count}件を選択`,
     editNamed: (name: string) => `${name}を編集`,
     deleteNamed: (name: string) => `${name}を削除`,
   },

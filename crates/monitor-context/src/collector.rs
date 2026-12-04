@@ -400,6 +400,7 @@ fn native_observe(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use chrono::Duration;
     #[test]
     fn app_allowlisting_cannot_authorize_unknown_browser_labels() {
         let settings = ContextSettings {

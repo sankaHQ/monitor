@@ -1,8 +1,8 @@
 [package]
 name = "sanka-monitor-agent"
-description = "Sanka Monitor desktop agent"
-# The agent's only version source: tauri.conf.json has none, so the bundle, the
-# updater and the check-in all read this one. Not the workspace version.
+description = "Sanka Monitor desktop app and CLI"
+# The app's only version source: tauri.conf.json has none, so the bundle and
+# the updater both read this one. Not the workspace version.
 version = "0.4.5"
 edition.workspace = true
 license.workspace = true
@@ -13,26 +13,21 @@ repository.workspace = true
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
-# Signing in to send reports (PKCE, as Sanka Recorder); already in the build.
 base64 = "0.22"
 chrono = { workspace = true }
 getrandom = "0.4"
 keyring = { version = "3", features = ["apple-native", "windows-native"] }
 monitor-context = { path = "../../../crates/monitor-context" }
-monitor-core = { path = "../../../crates/monitor-core" }
 monitor-findings = { path = "../../../crates/monitor-findings" }
 monitor-inventory = { path = "../../../crates/monitor-inventory" }
 monitor-posture = { path = "../../../crates/monitor-posture" }
 monitor-report = { path = "../../../crates/monitor-report" }
 monitor-saas = { path = "../../../crates/monitor-saas" }
-monitor-store = { path = "../../../crates/monitor-store" }
-monitor-sync = { path = "../../../crates/monitor-sync" }
-monitor-usage = { path = "../../../crates/monitor-usage" }
 uuid = { workspace = true }
 # serde/serde_json are also required by tauri::generate_context! expansion
 serde = { workspace = true }
 serde_json = { workspace = true }
-# Already in the build (monitor-inventory): the fingerprint of a report sent to Sanka.
+# Already in the build (monitor-inventory): local context key fingerprint.
 sha2 = "0.10"
 tauri = { version = "2", features = ["tray-icon", "image-png"] }
 # Held at 2.5; moving it to 2.6+ is a separate update.
@@ -41,14 +36,12 @@ tauri-plugin-single-instance = "2"
 # 2.14.1+ uses zip 9 (zip 4 has published security advisories); it needs tauri
 # 2.12, so @tauri-apps/api in apps/agent/package-lock.json stays on 2.12 too.
 tauri-plugin-updater = "2.14.1"
-tauri-plugin-deep-link = "2"
 tauri-plugin-opener = "2"
 # The save dialog for reports. Held at 2.7; moving it is a separate update.
 tauri-plugin-dialog = "~2.7"
 # macros is required for tokio::select!; do not rely on workspace feature
 # unification from dev-dependencies — bin-only builds drop it.
 tokio = { version = "1", features = ["macros", "time"] }
-url = "2"
 
 [target.'cfg(target_os = "macos")'.dependencies]
 block2 = "0.6"
@@ -56,9 +49,8 @@ objc2-foundation = { version = "0.3", features = ["NSNotification", "NSString", 
 objc2-app-kit = { version = "0.3", default-features = false, features = [
   "std",
   "NSWorkspace",
-  "NSRunningApplication",
 ] }
 
 [target.'cfg(target_os = "windows")'.dependencies]
 # AttachConsole: the command-line scan prints to the console it was run from.
-windows-sys = { version = "0.59", features = ["Win32_System_Console", "Win32_System_StationsAndDesktops", "Win32_System_Registry", "Win32_System_RemoteDesktop", "Win32_UI_WindowsAndMessaging", "Win32_System_LibraryLoader", "Win32_Foundation", "Win32_Graphics_Gdi", "Win32_Security"] }
+windows-sys = { version = "0.59", features = ["Win32_System_Console", "Win32_System_StationsAndDesktops", "Win32_System_Registry", "Win32_System_RemoteDesktop", "Win32_UI_WindowsAndMessaging", "Win32_System_LibraryLoader", "Win32_Foundation"] }

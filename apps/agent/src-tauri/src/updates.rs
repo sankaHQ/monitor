@@ -5,15 +5,15 @@
 //! A newer build is downloaded in the background and staged: the window, the
 //! tray and the sidebar offer "Restart to update", and it installs when the
 //! person restarts or quits the app, or by itself once the window has been
-//! closed for half an hour with no scan running. A build the workspace
-//! requires (a check-in raised the minimum version above this one) installs at
-//! once, as before. The release workflow refuses a tag that differs from the
-//! agent's version, so an update can never offer the running version again.
+//! closed for half an hour with no scan running. The release workflow refuses
+//! a tag that differs from the app's version, so an update can never offer
+//! the running version again.
 //!
-//! The check is the app's only network request when it is not enrolled. It
-//! downloads `latest.json` and sends nothing about the device. The person can
-//! turn it off (`update_checks_off`), and so can device management
-//! (`DisableUpdateChecks`); the Update button still works.
+//! The check is the app's only network request. It downloads `latest.json`
+//! and sends nothing about the device. The person can turn it off
+//! (`update_checks_off`), and so can IT policy (`DisableUpdateChecks` in
+//! macOS Managed Preferences or Windows Registry); the Update button still
+//! works.
 
 use std::path::PathBuf;
 use std::time::Duration;
@@ -32,6 +32,62 @@ const IDLE_INSTALL_MINUTES: u32 = 30;
 /// Left by an idle install: the relaunch stays in the tray instead of opening
 /// the window the person had closed.
 const BACKGROUND_RELAUNCH_MARKER: &str = "relaunch-in-background";
+
+/// Reads IT policy (`DisableUpdateChecks` in `/Library/Managed Preferences/com.sanka.monitor.plist`
+/// on macOS, or `HKLM\SOFTWARE\Policies\Sanka\Monitor` on Windows). Missing or unreadable policy
+/// reads as `false`.
+pub fn managed_disable_update_checks() -> bool {
+    #[cfg(target_os = "macos")]
+    {
+        #[derive(Default, serde::Deserialize)]
+        #[serde(rename_all = "PascalCase", default)]
+        struct Policy {
+            disable_update_checks: Option<bool>,
+        }
+        let path = "/Library/Managed Preferences/com.sanka.monitor.plist";
+        if !std::path::Path::new(path).exists() {
+            return false;
+        }
+        std::process::Command::new("/usr/bin/plutil")
+            .args(["-convert", "json", "-o", "-", path])
+            .output()
+            .ok()
+            .filter(|out| out.status.success())
+            .and_then(|out| serde_json::from_slice::<Policy>(&out.stdout).ok())
+            .and_then(|policy| policy.disable_update_checks)
+            .unwrap_or(false)
+    }
+    #[cfg(target_os = "windows")]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        let out = std::process::Command::new("reg")
+            .args([
+                "query",
+                r"HKLM\SOFTWARE\Policies\Sanka\Monitor",
+                "/v",
+                "DisableUpdateChecks",
+            ])
+            .creation_flags(CREATE_NO_WINDOW)
+            .output()
+            .ok()
+            .filter(|out| out.status.success());
+        out.and_then(|out| {
+            String::from_utf8_lossy(&out.stdout)
+                .lines()
+                .find_map(|line| {
+                    let mut parts = line.split_whitespace();
+                    (parts.next()? == "DisableUpdateChecks")
+                        .then(|| parts.skip(1).collect::<Vec<_>>().join(" "))
+                })
+        })
+        .is_some_and(|v| v == "0x1" || v.eq_ignore_ascii_case("true") || v == "1")
+    }
+    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
+    {
+        false
+    }
+}
 
 /// A version and its release notes, as the window shows them.
 #[derive(Debug, Clone, Serialize, PartialEq)]
@@ -66,26 +122,14 @@ pub fn spawn_update_loop(app: AppHandle) {
         tokio::time::sleep(FIRST_CHECK_DELAY).await;
         let state: State<'_, AgentState> = app.state();
         loop {
-            let (checks_on, required) = {
-                let config = state.config.lock().await;
-                (
-                    !config.update_checks_off,
-                    config.enrolled() && config.update_required(),
-                )
-            };
-            let managed_off =
-                tauri::async_runtime::spawn_blocking(crate::enrollment::managed_prefs)
-                    .await
-                    .unwrap_or_default()
-                    .disable_update_checks
-                    .unwrap_or(false);
-            if (checks_on && !managed_off) || required {
+            let checks_on = !state.config.lock().await.update_checks_off;
+            let managed_off = tauri::async_runtime::spawn_blocking(managed_disable_update_checks)
+                .await
+                .unwrap_or(false);
+            if checks_on && !managed_off {
                 let result = stage_newer_version(&app).await;
                 *state.last_update_check_at.lock().await = Some(chrono::Utc::now());
                 *state.update_check_error.lock().await = result.err();
-                if required && state.staged_update.lock().await.is_some() {
-                    let _ = install_and_restart(&app, false).await;
-                }
             }
             tokio::select! {
                 _ = tokio::time::sleep(CHECK_INTERVAL) => {}
@@ -238,7 +282,7 @@ pub async fn install_update(app: AppHandle) -> Result<(), String> {
         .await
         .is_none()
     {
-        return Err("no newer version is available yet; ask your IT admin".to_string());
+        return Err("no newer version is available yet".to_string());
     }
     install_and_restart(&app, false).await
 }
