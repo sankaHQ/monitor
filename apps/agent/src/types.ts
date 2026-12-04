@@ -7,37 +7,8 @@ export type LangChoice = "system" | Lang;
 
 export type Theme = "system" | "light" | "dark";
 
-export type PostureCheck = {
-  id: string;
-  label: string;
-  pass: boolean | null;
-  detail?: string | null;
-  collectedAt: string;
-};
-
-export type Nudge = {
-  id: string;
-  title: string;
-  body: string;
-  url?: string | null;
-};
-
 export type Status = {
-  enrolled: boolean;
   agentVersion: string;
-  apiBase: string;
-  deviceId: string | null;
-  workspaceId: string | null;
-  sharingConsent: boolean;
-  sharingConsentAt: string | null;
-  lastCheckinAt: string | null;
-  checkinIntervalSeconds: number;
-  lastCheckin: {
-    killSwitch: boolean;
-    minAgentVersion: string;
-    nudges: Nudge[];
-  } | null;
-  lastError: string | null;
   device: {
     platform: string;
     osVersion: string;
@@ -46,31 +17,11 @@ export type Status = {
     serialNumber: string | null;
     deviceModel: string | null;
   };
-  posture: PostureCheck[];
-  softwareCount: number | null;
-  softwareSentAt: string | null;
-  collecting: boolean;
-  paused: boolean;
-  updateRequired: boolean;
-  minAgentVersion: string | null;
   launchAtLogin: boolean;
-  pendingUploadCount: number;
-  todayUsage: { appId: string; appName: string }[];
-  revokePending: boolean;
-  revokeError: string | null;
-  removedByWorkspaceAt: string | null;
   updateChecks: boolean;
+  updateChecksManagedOff: boolean;
   lastUpdateCheckAt: string | null;
   updateCheckError: string | null;
-  workspaceName: string | null;
-  /** Device management connected this computer. */
-  managed: boolean;
-  /** Disconnect is offered (false when device management doesn't allow it). */
-  canDisconnect: boolean;
-  ownerEmail: string | null;
-  enrollmentMethod: EnrollmentMethod | null;
-  /** Connected, waiting for an admin to approve the device. */
-  pendingApproval: boolean;
   /** A newer version is downloaded and installs on restart. */
   updateReady: UpdateInfo | null;
   /** This launch is the first after an update. */
@@ -79,17 +30,7 @@ export type Status = {
   firstRun: boolean;
 };
 
-export type EnrollmentMethod = "code" | "invite" | "deployment_token" | "sign_in";
-
 export type UpdateInfo = { version: string; notes: string | null };
-
-/** Who an invite link is from (`preview_invite`). */
-export type InvitePreview = {
-  workspaceName: string;
-  invitedBy: string | null;
-  email: string | null;
-  expiresAt: string;
-};
 
 export type CheckId =
   | "disk_encryption"
@@ -103,29 +44,6 @@ export type CheckId =
   | "device_management"
   | "secure_boot"
   | "system_integrity";
-
-export type SentPayload = {
-  sentAt: string;
-  endpoint: string;
-  body: unknown;
-  delivered: boolean;
-};
-
-/** One time someone in the workspace opened this person's app usage. */
-export type PersonView = {
-  viewedAt: string;
-  /** Calendar days, YYYY-MM-DD. */
-  from: string;
-  to: string;
-  viewerName: string | null;
-  reason: string;
-};
-
-/** `person_views`: the latest views, newest first; null when not connected. */
-export type PersonViews = { views: PersonView[]; total: number };
-
-/** Why `person_views` failed; `offline` when the workspace could not be reached. */
-export type PersonViewsError = { offline: boolean; message: string };
 
 export type Severity = "high" | "medium" | "low";
 export type LifecycleStatus = "ended" | "ending" | "supported";
@@ -229,8 +147,6 @@ export type SaasItem = {
   sources: string;
   allowed: boolean | null;
   allowedLabel: string;
-  migrationLabel: string;
-  migratable: boolean;
 };
 
 export type BrowserResult = {
@@ -255,11 +171,8 @@ export type LocalNudge = {
 
 export type SaasSettings = {
   browserCheck: boolean;
-  /** This connected PC shares the SaaS it used with its workspace. */
-  saasSharing: boolean;
-  saasSharingHeld: boolean;
   allowlist: {
-    origin: "command_line" | "machine" | "workspace" | "app" | null;
+    origin: "command_line" | "machine" | "app" | null;
     name: string | null;
     allowed: number;
     unknown: string[];
@@ -283,66 +196,6 @@ export type SavedReport = {
   sizeBytes: number;
   savedAt: string;
   reportId: string;
-};
-
-/** The Sanka account the app sends reports as (`get_account`). */
-export type Account = {
-  /** Opaque destination/workspace/device identity; never a credential. */
-  accountScope: string;
-  signedIn: boolean;
-  userName: string | null;
-  userEmail: string | null;
-  workspaceName: string | null;
-  /** A sign-in is waiting for the browser. */
-  signingIn: boolean;
-  /** Why the last sign-in from the browser failed. */
-  error: string | null;
-};
-
-/** The counts the app shows beside a report it built, and sends as shown. */
-export type ReportSummary = {
-  high: number;
-  medium: number;
-  low: number;
-  programs: number;
-  programsPastSupport: number;
-};
-
-/** Exactly what Send will send (`prepare_send`, `prepare_edited_excel`). */
-export type SendPreview = {
-  token: string;
-  fileName: string;
-  format: string;
-  sizeBytes: number;
-  sha256: string;
-  evidence: Record<string, unknown> | null;
-  evidenceSha256: string | null;
-  /** The scan the report was built from; null for an edited workbook. */
-  scan: {
-    hostname: string;
-    deviceModel: string | null;
-    osName: string;
-    scannedAt: string;
-    summary: ReportSummary;
-    programsAssessed: number;
-    programsNotAssessed: number;
-    saas: number;
-    saasNotAllowed: number;
-    /** The SaaS sheet includes each SaaS's last day used and days used. */
-    saasBrowserCheck: boolean;
-  } | null;
-};
-
-export type SendResult = {
-  receipt: {
-    id: string;
-    receivedAt: string;
-    fileName: string;
-    sizeBytes: number;
-    sha256: string;
-    evidenceSha256?: string | null;
-  };
-  matches: boolean;
 };
 
 export type ContextAction =
@@ -423,17 +276,6 @@ export type ContextHistory = {
   candidates: ContextCandidate[];
   episodes: ContextEpisode[];
   workflows: ContextWorkflow[];
-  recurring: boolean;
-  revocationPending: boolean;
   error: string | null;
   gap: ContextGap | null;
-};
-export type ContextPreview = { token: string; packageJson: string; sha256: string };
-export type ContextReceipt = {
-  packageId: string;
-  sha256: string;
-  receivedAt: string;
-  expiresAt: string;
-  assessmentId: string;
-  resultUrl: string;
 };

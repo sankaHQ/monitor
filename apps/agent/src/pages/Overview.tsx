@@ -1,24 +1,17 @@
 import { invoke } from "@tauri-apps/api/core";
 import lens from "../assets/lens.svg";
-import { type AppContext, workspaceName } from "../context";
+import type { AppContext } from "../context";
 import { formatTime, formatWhen } from "../i18n";
 import type { SaasSettings, ScanCheck, ScanView, Severity } from "../types";
 import { Icon, PageTitle, Row } from "../ui";
 
-/// Banners every page can show at the top: an update, a just-installed
-/// version's notes, and the workspace's word about this computer.
-export function Banners({ ctx, onWorkspace }: { ctx: AppContext; onWorkspace?: boolean }) {
-  const { s, lang, status } = ctx;
+/// Banners the overview can show at the top: a ready update and a
+/// just-installed version's notes.
+export function Banners({ ctx }: { ctx: AppContext }) {
+  const { s, status } = ctx;
   return (
     <>
-      {status.updateRequired ? (
-        <div className="banner bad">
-          <div className="text">{s.banners.updateRequired(status.minAgentVersion)}</div>
-          <button className="button primary" onClick={ctx.restartToUpdate}>
-            {s.banners.updateNow}
-          </button>
-        </div>
-      ) : status.updateReady ? (
+      {status.updateReady ? (
         <div className="banner">
           <div className="text">
             <b>{s.banners.updateReady(status.updateReady.version)}</b> {s.banners.updateReadyHint}
@@ -42,18 +35,6 @@ export function Banners({ ctx, onWorkspace }: { ctx: AppContext; onWorkspace?: b
           </button>
         </div>
       ) : null}
-      {status.removedByWorkspaceAt && !status.enrolled && !onWorkspace ? (
-        <div className="banner warn">
-          <div className="text">{s.banners.removed(formatTime(status.removedByWorkspaceAt, lang))}</div>
-          <button className="button" onClick={() => ctx.go("workspace")}>
-            {s.banners.details}
-          </button>
-        </div>
-      ) : null}
-      {status.paused ? <div className="banner warn">{s.banners.paused}</div> : null}
-      {status.pendingApproval ? (
-        <div className="banner">{s.banners.pending(workspaceName(ctx))}</div>
-      ) : null}
     </>
   );
 }
@@ -70,22 +51,6 @@ export function Overview({ ctx }: { ctx: AppContext }) {
   const passed = checks.filter((check) => check.state === "pass").length;
   const findings = scan ? sortedFindings(scan) : [];
   const attention = new Set(checks.filter((check) => check.state === "attention").map((check) => check.id));
-  const nudges = status.lastCheckin?.nudges ?? [];
-  const workspace = status.enrolled ? (
-    <>
-      {workspaceName(ctx)}
-      {status.managed ? <span className="tag">{s.overview.managed}</span> : null}
-    </>
-  ) : status.removedByWorkspaceAt ? (
-    s.overview.removed
-  ) : (
-    <>
-      {s.overview.notConnected}
-      <button className="link accent" onClick={() => ctx.go("workspace")}>
-        {s.overview.connect}
-      </button>
-    </>
-  );
 
   return (
     <>
@@ -137,8 +102,6 @@ export function Overview({ ctx }: { ctx: AppContext }) {
               : s.overview.osSupport}
           </span>
         </dd>
-        <dt>{s.overview.workspace}</dt>
-        <dd>{workspace}</dd>
         <dt>{s.overview.version}</dt>
         <dd>{status.agentVersion}</dd>
       </dl>
@@ -172,28 +135,6 @@ export function Overview({ ctx }: { ctx: AppContext }) {
         ) : (
           <p className="hint">{s.overview.noRisks}</p>
         )
-      ) : null}
-
-      {status.enrolled && nudges.length > 0 ? (
-        <>
-          <div className="label">{s.overview.fromWorkspace}</div>
-          <div className="list">
-            {nudges.map((nudge) => (
-              <Row key={nudge.id} title={nudge.title} detail={nudge.body}>
-                {nudge.url ? (
-                  <button
-                    className="button"
-                    onClick={() =>
-                      invoke("open_nudge", { id: nudge.id }).catch((err) => ctx.setError(String(err)))
-                    }
-                  >
-                    {s.open}
-                  </button>
-                ) : null}
-              </Row>
-            ))}
-          </div>
-        </>
       ) : null}
     </>
   );

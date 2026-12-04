@@ -9,7 +9,7 @@
 //!    support status, last day of support and the vendor's next step.
 //! 4. SaaS: each SaaS per device, its category and AI flag, where it was
 //!    found (desktop app, browser), when it was last used in the browser,
-//!    whether the company allows it, and whether Sanka can migrate it.
+//!    and whether the company allows it.
 //! 5. Risks: the risk list, most severe first, with evidence and the fix,
 //!    plus a status (list) and an owner for IT to work through.
 //! 6. Security checks: every check per device, as the device reported it.
@@ -408,8 +408,6 @@ pub fn write(reports: &[ScanReport], lang: Lang) -> Result<Vec<u8>, XlsxError> {
                 (l.last_used, 14.0),
                 (l.days_used, 12.0),
                 (l.allowed, 14.0),
-                (l.sanka_migration, 18.0),
-                (l.migration_page, 40.0),
             ],
             rows,
         )?;
@@ -452,18 +450,6 @@ pub fn write(reports: &[ScanReport], lang: Lang) -> Result<Vec<u8>, XlsxError> {
                     9,
                     copy::saas_allowed(record.allowed, lang),
                     allowed_format,
-                )?;
-                sheet.write_string_with_format(
-                    row,
-                    10,
-                    copy::saas_migration(record, lang),
-                    &f.text,
-                )?;
-                sheet.write_string_with_format(
-                    row,
-                    11,
-                    copy::saas_migration_url(record, lang).unwrap_or_default(),
-                    &f.text,
                 )?;
                 row += 1;
             }
@@ -597,38 +583,6 @@ fn local_time(report: &ScanReport) -> String {
         .to_string()
 }
 
-/// Whether `bytes` is a Sanka Monitor workbook, as the app saved it or after
-/// someone filled it in: a spreadsheet package that Sanka Monitor created, or
-/// one that still has the ledger's device and software sheets (in either
-/// language), which a spreadsheet program keeps when it saves.
-pub fn is_monitor_workbook(bytes: &[u8]) -> bool {
-    use std::io::Read as _;
-    let Ok(mut archive) = zip::ZipArchive::new(std::io::Cursor::new(bytes)) else {
-        return false;
-    };
-    let mut part = |name: &str| -> Option<String> {
-        let file = archive.by_name(name).ok()?;
-        let mut text = String::new();
-        // These parts are small; a larger one is not a ledger's.
-        file.take(1 << 20).read_to_string(&mut text).ok()?;
-        Some(text)
-    };
-    if part("docProps/core.xml")
-        .is_some_and(|core| core.contains("<dc:creator>Sanka Monitor</dc:creator>"))
-    {
-        return true;
-    }
-    let Some(workbook) = part("xl/workbook.xml") else {
-        return false;
-    };
-    [Lang::En, Lang::Ja].into_iter().any(|lang| {
-        let labels = copy::labels(lang);
-        [labels.devices, labels.software]
-            .iter()
-            .all(|sheet| workbook.contains(&format!("name=\"{sheet}\"")))
-    })
-}
-
 fn source_label(source: monitor_inventory::SoftwareSource) -> &'static str {
     match source {
         monitor_inventory::SoftwareSource::MacosApp => "macOS app",
@@ -692,8 +646,6 @@ mod tests {
             .collect()
     }
 
-    /// "Send an edited Excel" takes the ledger, whether the app saved it or
-    /// someone filled it in, and refuses any other workbook or file.
     #[test]
     fn workbook_summary_carries_assessed_and_unknown_counts() {
         let report = fixtures::windows_report();
@@ -712,29 +664,6 @@ mod tests {
             assert_eq!(strings[assessed + 1], "2");
             assert_eq!(strings[unknown + 1], "3");
         }
-    }
-
-    #[test]
-    fn only_a_sanka_monitor_ledger_is_a_monitor_workbook() {
-        let report = fixtures::windows_report();
-        for lang in [Lang::En, Lang::Ja] {
-            let saved = write(std::slice::from_ref(&report), lang).unwrap();
-            assert!(is_monitor_workbook(&saved), "{lang:?}");
-        }
-        // Saved again by someone else: another creator, the ledger's sheets kept.
-        let labels = copy::labels(Lang::Ja);
-        let mut edited = Workbook::new();
-        edited.set_properties(&DocProperties::new().set_author("Aiko Tanaka"));
-        edited.add_worksheet().set_name(labels.summary).unwrap();
-        edited.add_worksheet().set_name(labels.devices).unwrap();
-        edited.add_worksheet().set_name(labels.software).unwrap();
-        assert!(is_monitor_workbook(&edited.save_to_buffer().unwrap()));
-
-        let mut other = Workbook::new();
-        other.add_worksheet().set_name(labels.devices).unwrap();
-        assert!(!is_monitor_workbook(&other.save_to_buffer().unwrap()));
-        assert!(!is_monitor_workbook(b"PK\x03\x04 not really a zip"));
-        assert!(!is_monitor_workbook(b"<html>a report</html>"));
     }
 
     #[test]
@@ -758,7 +687,7 @@ mod tests {
     }
 
     #[test]
-    fn the_saas_sheet_lists_each_saas_with_the_companys_verdict_and_sankas_path() {
+    fn the_saas_sheet_lists_each_saas_with_the_companys_verdict() {
         let report = fixtures::windows_report_with_saas();
         for lang in [Lang::En, Lang::Ja] {
             let bytes = write(std::slice::from_ref(&report), lang).unwrap();
@@ -767,7 +696,6 @@ mod tests {
                 assert!(saas.contains(&product.to_string()), "{lang:?} {product}");
             }
             assert!(saas.contains(&copy::saas_allowed(Some(false), lang).to_string()));
-            assert!(saas.contains(&copy::saas_migration_url(&report.saas[2], lang).unwrap()));
             assert!(saas.contains(&"2026-10-18".to_string()));
             let summary = sheet_strings(&bytes, 1);
             assert!(

@@ -1,15 +1,15 @@
 import { useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import { type AppContext, workspaceName } from "../context";
+import type { AppContext } from "../context";
 import type { SaasSettings } from "../types";
-import { Icon, PageTitle, Row, Segmented, Switch } from "../ui";
+import { PageTitle, Row, Segmented, Switch } from "../ui";
 
 type Filter = "all" | "notAllowed";
 
 /// The SaaS this computer uses: the browser check (off unless turned on),
-/// the company allowlist, sharing with a connected workspace, and the list.
+/// the local allowlist, and the list of matched business SaaS.
 export function SaasPage({ ctx }: { ctx: AppContext }) {
-  const { s, lang, scan, scanning, saas, status } = ctx;
+  const { s, lang, scan, scanning, saas } = ctx;
   const [filter, setFilter] = useState<Filter>("all");
   const [saving, setSaving] = useState(false);
   const allowlist = saas?.allowlist;
@@ -32,9 +32,6 @@ export function SaasPage({ ctx }: { ctx: AppContext }) {
   const setBrowserCheck = (enabled: boolean) =>
     settingsCommand("set_browser_check", { enabled }, enabled ? ctx.runScan : ctx.refreshScan);
 
-  const openMigration = (key: string) =>
-    invoke("open_migration_page", { key, lang }).catch((err) => ctx.setError(String(err)));
-
   const safariBlocked = scan?.saasCheck.browsers.some(
     (browser) => browser.browser === "safari" && browser.status === "needs_full_disk_access",
   );
@@ -46,11 +43,9 @@ export function SaasPage({ ctx }: { ctx: AppContext }) {
     ? s.saas.allowlistError(allowlist.error)
     : allowlist?.origin === "machine"
       ? s.saas.machineInUse
-      : allowlist?.origin === "workspace"
-        ? s.saas.workspaceInUse
-        : allowlist?.origin
-          ? allowlist.summary
-          : s.saas.allowlistNone;
+      : allowlist?.origin
+        ? allowlist.summary
+        : s.saas.allowlistNone;
 
   return (
     <>
@@ -72,7 +67,7 @@ export function SaasPage({ ctx }: { ctx: AppContext }) {
           />
         </Row>
         <Row title={s.saas.allowlist} detail={allowlistDetail}>
-          {allowlist && allowlist.origin !== "machine" && allowlist.origin !== "workspace" ? (
+          {allowlist && allowlist.origin !== "machine" ? (
             <>
               {allowlist.chosen ? (
                 <button
@@ -93,19 +88,6 @@ export function SaasPage({ ctx }: { ctx: AppContext }) {
             </>
           ) : null}
         </Row>
-        {status.enrolled && saas?.browserCheck ? (
-          <Row
-            title={s.saas.share(workspaceName(ctx))}
-            detail={saas.saasSharingHeld ? s.saas.shareHeld : s.saas.shareHint}
-          >
-            <Switch
-              checked={saas.saasSharing}
-              label={s.saas.share(workspaceName(ctx))}
-              disabled={saving || scanning}
-              onChange={(enabled) => settingsCommand("set_saas_sharing", { enabled })}
-            />
-          </Row>
-        ) : null}
       </div>
       {safariBlocked ? <p className="hint">{s.saas.safariHint}</p> : null}
       <details className="more">
@@ -155,16 +137,6 @@ export function SaasPage({ ctx }: { ctx: AppContext }) {
                   >
                     {item.allowedLabel}
                   </span>
-                  {item.migratable ? (
-                    <button
-                      className="link accent"
-                      title={`${s.saas.migration} · ${item.migrationLabel}`}
-                      aria-label={`${s.saas.migration}: ${item.product}`}
-                      onClick={() => openMigration(item.key)}
-                    >
-                      <Icon name="arrow" />
-                    </button>
-                  ) : null}
                 </div>
               ))
             )}

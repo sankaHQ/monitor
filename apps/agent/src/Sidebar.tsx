@@ -7,21 +7,13 @@ import { Icon, StatusMark } from "./ui";
 
 /// The sidebar: the Lens and the name, then Overview and Risks, one item per
 /// security check (collapsible), Software and SaaS, and the app's own pages.
-/// The footer offers a downloaded update and says the agent runs in the
-/// background when the computer is connected.
+/// The footer offers a downloaded update when one is ready.
 export function Sidebar({ ctx, screen }: { ctx: AppContext; screen: Screen }) {
-  const { s, scan, status } = ctx;
+  const { s, scan } = ctx;
   const [checksOpen, setChecksOpen] = useState(true);
   const checks = scan?.checks ?? [];
   const passed = checks.filter((check) => check.state === "pass").length;
   const risks = scan?.findings.length ?? 0;
-  const workspaceDot = status.enrolled
-    ? status.pendingApproval || status.paused
-      ? "warn"
-      : "ok"
-    : status.removedByWorkspaceAt
-      ? "bad"
-      : null;
 
   const item = (to: Screen, label: string, icon: string, aside?: React.ReactNode) => (
     <button
@@ -92,12 +84,6 @@ export function Sidebar({ ctx, screen }: { ctx: AppContext; screen: Screen }) {
         <div className="group">{s.nav.monitor}</div>
         {item("reports", s.nav.reports, "reports")}
         {item("history", CONTEXT_STRINGS[ctx.lang].title, "reports")}
-        {item(
-          "workspace",
-          status.enrolled && status.workspaceName ? status.workspaceName : s.nav.workspace,
-          "workspace",
-          workspaceDot ? <span className={`dot ${workspaceDot}`} /> : null,
-        )}
         {item("privacy", s.nav.privacy, "privacy")}
         {item("settings", s.nav.settings, "settings")}
       </nav>
@@ -108,23 +94,14 @@ export function Sidebar({ ctx, screen }: { ctx: AppContext; screen: Screen }) {
 
 function SidebarFoot({ ctx }: { ctx: AppContext }) {
   const { s, status } = ctx;
-  const required = status.updateRequired;
   const ready = status.updateReady;
-  if (!required && !ready && !status.enrolled) return null;
+  if (!ready) return null;
   return (
     <div className="side-foot">
-      {required ? (
-        <div className="side-update required">
-          <span>{s.foot.updateRequired}</span>
-          <button onClick={ctx.restartToUpdate}>{s.foot.update}</button>
-        </div>
-      ) : ready ? (
-        <div className="side-update">
-          <span>{s.foot.updateReady(ready.version)}</span>
-          <button onClick={ctx.restartToUpdate}>{s.foot.restart}</button>
-        </div>
-      ) : null}
-      {status.enrolled ? <span>{s.foot.background}</span> : null}
+      <div className="side-update">
+        <span>{s.foot.updateReady(ready.version)}</span>
+        <button onClick={ctx.restartToUpdate}>{s.foot.restart}</button>
+      </div>
     </div>
   );
 }

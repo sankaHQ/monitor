@@ -2,8 +2,7 @@ import lens from "../assets/lens.svg";
 import type { AppContext, Screen } from "../context";
 import { StatusMark } from "../ui";
 
-/// The first launch: what the app does, the scan running (it starts at once,
-/// as before), and the way to a company connection.
+/// The first launch: what the app does and the initial local scan.
 export function FirstRun({ ctx, onDone }: { ctx: AppContext; onDone: (next: Screen) => void }) {
   const { s, scan, scanning } = ctx;
   const done = scan !== null && !scanning;
@@ -26,9 +25,6 @@ export function FirstRun({ ctx, onDone }: { ctx: AppContext; onDone: (next: Scre
       <div className="actions">
         <button className="button primary" disabled={!done} onClick={() => onDone("overview")}>
           {s.first.seeResults}
-        </button>
-        <button className="link accent" onClick={() => onDone("workspace")}>
-          {s.first.connect}
         </button>
       </div>
     </div>

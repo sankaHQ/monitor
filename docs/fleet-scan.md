@@ -14,9 +14,9 @@ sanka-monitor-agent scan --out <folder> [--format csv,xlsx,html|all] [--lang ja|
 - Scans the computer (security checks, installed programs and versions) and reads
   them against the vendor support dates bundled in the app.
 - Lists the SaaS whose desktop apps are installed (Slack, Zoom, ChatGPT, …), with
-  whether the company allows each one and whether Sanka can migrate it. The
-  command line never reads browser history: device management runs it without the
-  person, and the browser check is the person's choice in the app.
+  whether the company allows each one. The command line never reads browser history:
+  device management runs it without the person, and the browser check is the
+  person's choice in the app.
 - Writes `<computer>_<serial>.csv` to `<folder>` (created if missing). A later scan
   of the same computer replaces its file, so the folder always holds the latest
   scan of each PC. Files are written under a temporary name and renamed into
@@ -39,7 +39,7 @@ Write the SaaS your company allows into one JSON file:
 ```
 
 Each entry is a catalog key or a product name. `sanka-monitor-agent saas-catalog`
-prints every key as CSV (key, product, vendor, category, AI, Sanka migration page).
+prints every key as CSV (key, product, vendor, category, AI).
 An entry the catalog does not know is reported (on stderr, and in the report's
 summary), never silently dropped. Each SaaS in use that is not on the list becomes
 a risk: an AI tool is high, any other SaaS medium.
@@ -139,7 +139,7 @@ read every CSV in one folder and fill five sheets:
 | --- | --- |
 | Devices / 端末台帳 | computer: OS and its support status, risk counts, each security check |
 | Software / ソフトウェア台帳 | installed program and version per computer, with support status |
-| SaaS / SaaS台帳 | SaaS per computer: category, AI, where it was found, whether the company allows it, the Sanka migration page |
+| SaaS / SaaS台帳 | SaaS per computer: category, AI, where it was found, whether the company allows it |
 | Risks / リスク一覧 | risk, most severe first, with evidence and how to fix it |
 | Checks / セキュリティチェック | security check per computer |
 
@@ -162,7 +162,7 @@ Blank Query > Advanced Editor, one query per `shared` member).
 The CSV columns are stable: `record` is `device`, `check`, `software`, `saas` or
 `finding`, and every row carries `hostname`, `serial_number`, `scanned_at` and
 `report_id`, so the files also load into any other tool. New columns are only added
-at the end (the `saas_*`, `sanka_*`, `browser_check` and `allowlist` columns came
+at the end (the `saas_*`, `browser_check` and `allowlist` columns came
 with the SaaS check), so a folder that still holds older files merges by column
 name.
 

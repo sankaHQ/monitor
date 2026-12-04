@@ -13,7 +13,7 @@
 use crate::copy::{self, Lang};
 use crate::ScanReport;
 
-pub const COLUMNS: [&str; 45] = [
+pub const COLUMNS: [&str; 43] = [
     "record",
     "report_id",
     "scanned_at",
@@ -55,8 +55,6 @@ pub const COLUMNS: [&str; 45] = [
     "saas_last_used_on",
     "saas_days_used_30",
     "saas_allowed",
-    "sanka_migrate_url",
-    "sanka_connector",
     "browser_check",
     "allowlist",
 ];
@@ -151,7 +149,7 @@ fn neutral_evidence(finding: &monitor_findings::Finding) -> String {
 
 /// The SaaS columns of a record row: everything but the web addresses,
 /// which a record does not have.
-fn saas_cells(record: Option<&monitor_saas::SaasRecord>) -> [String; 12] {
+fn saas_cells(record: Option<&monitor_saas::SaasRecord>) -> [String; 10] {
     let Some(record) = record else {
         return Default::default();
     };
@@ -177,8 +175,6 @@ fn saas_cells(record: Option<&monitor_saas::SaasRecord>) -> [String; 12] {
             .map(|b| b.days_used30.to_string())
             .unwrap_or_default(),
         record.allowed.map(|a| a.to_string()).unwrap_or_default(),
-        copy::saas_migration_url(record, Lang::En).unwrap_or_default(),
-        record.connector.clone().unwrap_or_default(),
     ]
 }
 
@@ -428,11 +424,6 @@ mod tests {
         assert_eq!(salesforce[col("saas_source")], "browser");
         assert_eq!(salesforce[col("saas_days_used_30")], "14");
         assert_eq!(salesforce[col("saas_allowed")], "true");
-        assert_eq!(
-            salesforce[col("sanka_migrate_url")],
-            "https://sanka.com/migrate/salesforce/"
-        );
-        assert_eq!(salesforce[col("sanka_connector")], "salesforce");
         let chatgpt = rows
             .iter()
             .find(|r| r[0] == RECORD_FINDING && r[col("finding_type")] == "ai_not_allowed")
@@ -447,12 +438,11 @@ mod tests {
             ),
             ("on", "Example K.K.")
         );
-        // A SaaS row holds no web address but Sanka's own migration page.
-        assert!(saas
+        // A SaaS row holds no web addresses.
+        assert!(!saas
             .iter()
             .flat_map(|row| row.iter())
-            .filter(|cell| cell.contains("://"))
-            .all(|cell| cell.starts_with("https://sanka.com/")));
+            .any(|cell| cell.contains("://")));
     }
 
     #[test]

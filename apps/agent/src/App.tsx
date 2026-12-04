@@ -8,13 +8,12 @@ import { History } from "./pages/History";
 import { FirstRun } from "./pages/FirstRun";
 import { Overview, Risks, CheckPage } from "./pages/Overview";
 import { PrivacyPage } from "./pages/Privacy";
-import { Reports, SendSheet } from "./pages/Reports";
+import { Reports } from "./pages/Reports";
 import { SaasPage } from "./pages/Saas";
 import { SettingsPage } from "./pages/Settings";
 import { SoftwarePage } from "./pages/Software";
-import { JoinSheet, WorkspacePage } from "./pages/Workspace";
 import { Sidebar } from "./Sidebar";
-import type { Account, Lang, LangChoice, SaasSettings, SavedReport, ScanView, SentPayload, Status, Theme } from "./types";
+import type { Lang, LangChoice, SaasSettings, SavedReport, ScanView, Status, Theme } from "./types";
 
 // The app follows the OS language. Reports can be saved in another language,
 // chosen in Reports and Settings; the key predates that and keeps an earlier choice.
@@ -45,7 +44,6 @@ function remember(key: string, value: string) {
 
 export default function App() {
   const [status, setStatus] = useState<Status | null>(null);
-  const [payloads, setPayloads] = useState<SentPayload[]>([]);
   const [screen, setScreen] = useState<Screen>("overview");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -60,10 +58,7 @@ export default function App() {
   const [scan, setScan] = useState<ScanView | null>(null);
   const [scanning, setScanning] = useState(false);
   const [saved, setSaved] = useState<SavedReport[]>([]);
-  const [account, setAccount] = useState<Account | null>(null);
   const [saas, setSaas] = useState<SaasSettings | null>(null);
-  const [sendOpen, setSendOpen] = useState(false);
-  const [invite, setInvite] = useState<string | null>(null);
   const [firstRun, setFirstRun] = useState<boolean | null>(null);
   // undefined until the settings first load; then the last regular check's
   // time, or null before the first one.
@@ -94,15 +89,11 @@ export default function App() {
 
   const refresh = useCallback(async () => {
     try {
-      const [next, sent] = await Promise.all([
-        invoke<Status>("get_status"),
-        invoke<SentPayload[]>("get_transparency"),
-      ]);
+      const next = await invoke<Status>("get_status");
       setStatus(next);
       setFirstRun((current) => (current === null ? next.firstRun : current));
-      setPayloads(sent);
     } catch {
-      // Status polling failures surface via lastError on the next success.
+      // Status polling retries on the next tick.
     }
   }, []);
 
@@ -125,34 +116,6 @@ export default function App() {
     };
   }, [refresh]);
 
-  // The account the app sends reports as; a sign-in finishes in the browser.
-  useEffect(() => {
-    invoke<Account>("get_account").then(setAccount).catch(() => {});
-    const unlisten = listen<Account>("account-changed", (event) => {
-      setAccount(event.payload);
-      // The sign-in request is listed in the Privacy page.
-      refresh();
-    });
-    return () => {
-      unlisten.then((stop) => stop()).catch(() => {});
-    };
-  }, [refresh]);
-
-  // An invite link (sanka-monitor://enroll?invite=…) opens the connect sheet,
-  // including one that launched the app before this window loaded.
-  useEffect(() => {
-    invoke<string | null>("take_pending_invite")
-      .then((pending) => pending && setInvite(pending))
-      .catch(() => {});
-    const unlisten = listen<string>("enroll-invite", (event) => {
-      invoke("take_pending_invite").catch(() => {});
-      setInvite(event.payload);
-    });
-    return () => {
-      unlisten.then((stop) => stop()).catch(() => {});
-    };
-  }, []);
-
   // The scan the app holds, again: after the browser check or the allowlist
   // changed it, after a regular check replaced it, or a scan from the tray.
   const refreshScan = useCallback(() => {
@@ -161,8 +124,7 @@ export default function App() {
       .catch(() => {});
   }, [lang]);
 
-  // A check-in that brought a new workspace allowlist re-marked the scan the
-  // app holds: show it, and the list now in force, at once.
+  // A scan from the tray replaced the scan the app holds: show it at once.
   useEffect(() => {
     const unlisten = listen("scan-changed", () => {
       refreshScan();
@@ -265,11 +227,8 @@ export default function App() {
     setError(null);
     try {
       setStatus(await invoke<Status>(command, args));
-      setPayloads(await invoke<SentPayload[]>("get_transparency"));
     } catch (err) {
       setError(String(err));
-      // A failed command can still change state: a check-in that learns the
-      // workspace removed this device disconnects it.
       await refresh();
     } finally {
       setBusy(false);
@@ -306,11 +265,9 @@ export default function App() {
     s,
     lang,
     status,
-    payloads,
     scan,
     scanning,
     saas,
-    account,
     saved,
     busy,
     reportLang,
@@ -324,7 +281,6 @@ export default function App() {
     refreshScan,
     setSaas,
     setSaved,
-    setAccount,
     setStatus,
     setBusy,
     setError,
@@ -332,7 +288,6 @@ export default function App() {
     setTheme,
     langChoice,
     setLangChoice,
-    openSend: () => setSendOpen(true),
     restartToUpdate,
   };
 
@@ -352,18 +307,6 @@ export default function App() {
         {error ? <p className="error">{error}</p> : null}
         <Page ctx={ctx} screen={screen} />
       </main>
-      {sendOpen && scan ? <SendSheet ctx={ctx} onClose={() => setSendOpen(false)} /> : null}
-      {invite && !status.enrolled ? (
-        <JoinSheet
-          ctx={ctx}
-          invite={invite}
-          onClose={() => setInvite(null)}
-          onJoined={() => {
-            setInvite(null);
-            go("workspace");
-          }}
-        />
-      ) : null}
     </div>
   );
 }
@@ -381,8 +324,6 @@ function Page({ ctx, screen }: { ctx: AppContext; screen: Screen }) {
       return <History ctx={ctx} />;
     case "reports":
       return <Reports ctx={ctx} />;
-    case "workspace":
-      return <WorkspacePage ctx={ctx} />;
     case "privacy":
       return <PrivacyPage ctx={ctx} />;
     case "settings":

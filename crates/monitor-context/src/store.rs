@@ -263,11 +263,11 @@ impl ContextStore {
             .into_iter()
             .filter(|candidate| {
                 !self.state.workflows.iter().any(|w| w.id == candidate.id)
-                    && !self
+                    && self
                         .state
                         .dismissed_candidates
                         .get(&candidate.id)
-                        .is_some_and(|until| *until > now)
+                        .is_none_or(|until| *until <= now)
             })
             .collect()
     }

@@ -1,5 +1,5 @@
 import type { Strings } from "./i18n";
-import type { Account, Lang, LangChoice, SaasSettings, SavedReport, ScanView, SentPayload, Status, Theme } from "./types";
+import type { Lang, LangChoice, SaasSettings, SavedReport, ScanView, Status, Theme } from "./types";
 
 /** The sidebar's destinations; a check's page is `check:<id>`. */
 export type Screen =
@@ -9,7 +9,6 @@ export type Screen =
   | "saas"
   | "reports"
   | "history"
-  | "workspace"
   | "privacy"
   | "settings"
   | `check:${string}`;
@@ -19,11 +18,9 @@ export type AppContext = {
   s: Strings;
   lang: Lang;
   status: Status;
-  payloads: SentPayload[];
   scan: ScanView | null;
   scanning: boolean;
   saas: SaasSettings | null;
-  account: Account | null;
   saved: SavedReport[];
   busy: boolean;
   reportLang: Lang;
@@ -34,7 +31,7 @@ export type AppContext = {
   go: (screen: Screen) => void;
   /** Bumped by Check for Updates… in the app menu; Settings checks when it changes. */
   updateCheckRequest: number;
-  /** Runs a command that answers with the status, and reloads the sent log. */
+  /** Runs a command that answers with the status. */
   run: (command: string, args?: Record<string, unknown>) => Promise<void>;
   refresh: () => Promise<void>;
   runScan: () => Promise<void>;
@@ -43,17 +40,10 @@ export type AppContext = {
   refreshScan: () => void;
   setSaas: (settings: SaasSettings) => void;
   setSaved: (saved: SavedReport[]) => void;
-  setAccount: (account: Account) => void;
   setStatus: (status: Status) => void;
   setBusy: (busy: boolean) => void;
   setError: (error: string | null) => void;
   setReportLang: (lang: Lang) => void;
   setTheme: (theme: Theme) => void;
-  openSend: () => void;
   restartToUpdate: () => void;
 };
-
-/** The workspace's name, or "your workspace" before an older API said it. */
-export function workspaceName(ctx: AppContext): string {
-  return ctx.status.workspaceName ?? ctx.s.workspace.thisWorkspace;
-}

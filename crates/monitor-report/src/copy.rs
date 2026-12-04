@@ -1,6 +1,4 @@
-//! Report wording in English and Japanese. Finding titles are the console's
-//! (`sanka-react` `monitor-inventory.i18n.ts`), so a report and the console
-//! name a risk the same way.
+//! Report wording in English and Japanese.
 
 use monitor_findings::{Area, Finding, FindingType, Lifecycle, LifecycleStatus, Severity};
 use monitor_posture::PostureCheckId;
@@ -378,9 +376,9 @@ const CHECK_DETAILS_JA: &[(&str, &str)] = &[
 ];
 
 /// A check's detail in `lang`. The checks report it in English, which stays
-/// the wire value (the CSV and connected check-ins keep it); a report in
-/// Japanese shows the known ones in Japanese. Product names and versions
-/// ("XProtect 5367", "Microsoft Defender Antivirus") pass through.
+/// the wire value (the CSV keeps it); a report in Japanese shows the known
+/// ones in Japanese. Product names and versions ("XProtect 5367",
+/// "Microsoft Defender Antivirus") pass through.
 pub fn check_detail(detail: &str, lang: Lang) -> String {
     if lang == Lang::En {
         return detail.to_string();
@@ -517,24 +515,6 @@ pub fn saas_allowed(allowed: Option<bool>, lang: Lang) -> &'static str {
     }
 }
 
-/// Whether Sanka can migrate a SaaS: with a connector that moves its data,
-/// or as a migration Sanka plans on an assessment.
-pub fn saas_migration(record: &SaasRecord, lang: Lang) -> &'static str {
-    match (&record.connector, &record.migrate) {
-        (Some(_), _) => lang.pick("Yes (connector)", "対応（コネクタあり）"),
-        (None, Some(_)) => lang.pick("Yes (assessment)", "対応（アセスメント）"),
-        (None, None) => "—",
-    }
-}
-
-/// The Sanka migration page of a SaaS in `lang`.
-pub fn saas_migration_url(record: &SaasRecord, lang: Lang) -> Option<String> {
-    record
-        .migrate
-        .as_deref()
-        .map(|slug| monitor_saas::migrate_url(slug, lang.code()))
-}
-
 pub fn saas_category(category: Category, lang: Lang) -> &'static str {
     use Category::*;
     match category {
@@ -659,10 +639,6 @@ pub fn allowlist_summary(summary: Option<&crate::AllowlistSummary>, lang: Lang) 
             lang.pick("given on the command line", "コマンドラインで指定")
         }
         AllowlistOrigin::Machine => lang.pick("placed by device management", "デバイス管理で配布"),
-        AllowlistOrigin::Workspace => lang.pick(
-            "set in the workspace console",
-            "ワークスペースのコンソールで設定",
-        ),
         AllowlistOrigin::App => lang.pick("chosen in the app", "アプリで選択"),
     };
     let mut parts = Vec::new();
@@ -918,7 +894,6 @@ pub struct Labels {
     pub legacy_title: &'static str,
     pub legacy_body: &'static str,
     pub legacy_none: &'static str,
-    pub assessment: &'static str,
     pub count_suffix: &'static str,
     pub saas: &'static str,
     pub saas_name: &'static str,
@@ -930,8 +905,6 @@ pub struct Labels {
     pub last_used: &'static str,
     pub days_used: &'static str,
     pub allowed: &'static str,
-    pub sanka_migration: &'static str,
-    pub migration_page: &'static str,
     pub saas_found: &'static str,
     pub saas_not_allowed: &'static str,
     pub browser_check: &'static str,
@@ -940,7 +913,6 @@ pub struct Labels {
     pub saas_title: &'static str,
     pub saas_none: &'static str,
     pub saas_note: &'static str,
-    pub saas_migrate: &'static str,
 }
 
 pub fn labels(lang: Lang) -> Labels {
@@ -1005,7 +977,6 @@ pub fn labels(lang: Lang) -> Labels {
             legacy_title: "Legacy systems and migration candidates",
             legacy_body: "Software whose vendor support has ended or ends soon, with the vendor's recommended next step.",
             legacy_none: "No end-of-support findings among assessed software and OS. Not assessed means unknown, not safe.",
-            assessment: "Send this report to your Sanka contact for a free migration assessment: sanka.com",
             count_suffix: "",
             saas: "SaaS",
             saas_name: "SaaS",
@@ -1017,8 +988,6 @@ pub fn labels(lang: Lang) -> Labels {
             last_used: "Last used (browser)",
             days_used: "Days used in the last 30 (browser)",
             allowed: "Company allows it",
-            sanka_migration: "Sanka can migrate it",
-            migration_page: "Sanka migration page",
             saas_found: "SaaS found",
             saas_not_allowed: "SaaS not allowed",
             browser_check: "Browser check",
@@ -1027,7 +996,6 @@ pub fn labels(lang: Lang) -> Labels {
             saas_title: "SaaS in use",
             saas_none: "No SaaS in Sanka Monitor's catalog was found on this device.",
             saas_note: "Found from installed desktop apps and, only if the person turned it on, the browser check. Web addresses and page titles are never kept or written to this report.",
-            saas_migrate: "Sanka can migrate",
         },
         Lang::Ja => Labels {
             report_title: "ITリスクレポート",
@@ -1089,7 +1057,6 @@ pub fn labels(lang: Lang) -> Labels {
             legacy_title: "レガシーシステムと移行候補",
             legacy_body: "提供元のサポートが終了した、または終了間近のソフトウェアと、提供元が推奨する移行先です。",
             legacy_none: "判定済みのソフトウェアとOSにサポート終了・終了間近の検出はありません。未判定は安全を意味しません。",
-            assessment: "このレポートを Sanka の担当者に送ると、無料で移行アセスメントを受けられます：sanka.com",
             count_suffix: "件",
             saas: "SaaS台帳",
             saas_name: "SaaS",
@@ -1101,8 +1068,6 @@ pub fn labels(lang: Lang) -> Labels {
             last_used: "最終利用日（ブラウザー）",
             days_used: "直近30日の利用日数（ブラウザー）",
             allowed: "会社の許可",
-            sanka_migration: "Sankaで移行",
-            migration_page: "Sankaの移行ページ",
             saas_found: "検出したSaaS",
             saas_not_allowed: "許可されていないSaaS",
             browser_check: "ブラウザーの確認",
@@ -1111,7 +1076,6 @@ pub fn labels(lang: Lang) -> Labels {
             saas_title: "利用中のSaaS",
             saas_none: "この端末では、Sanka MonitorのカタログにあるSaaSは見つかりませんでした。",
             saas_note: "インストール済みのデスクトップアプリと、本人がオンにした場合だけブラウザーの確認から検出しています。URLとページのタイトルは保存せず、このレポートにも記載しません。",
-            saas_migrate: "Sankaで移行できるSaaS",
         },
     }
 }

@@ -59,7 +59,7 @@ Options:
   -V, --version        Show the version.
 
 saas-catalog prints every SaaS the catalog knows (key, name, vendor, category,
-AI, Sanka migration page) as CSV. An allowlist names the allowed ones by key:
+AI) as CSV. An allowlist names the allowed ones by key:
   {\"schemaVersion\": 1, \"name\": \"Example K.K.\", \"allowed\": [\"slack\", \"zoom\"]}
 
 Exit codes: 0 written, 1 a file could not be written, 2 bad arguments or an
@@ -100,7 +100,7 @@ pub enum Command {
 }
 
 /// The command in `args` (program name first), or `None` when they are the
-/// app's own (no arguments, `--background`, a deep link): the app starts.
+/// app's own (no arguments, `--background`): the app starts.
 pub fn parse(args: &[String], env_lang: Option<&str>) -> Option<Result<Command, String>> {
     match args.get(1).map(String::as_str) {
         Some("scan") => Some(parse_scan(&args[2..], env_lang).map(Command::Scan)),
@@ -192,7 +192,7 @@ pub fn saas_catalog_csv() -> String {
             cell.to_string()
         }
     };
-    let mut out = String::from("key,product,vendor,category,ai,sanka_migrate_url\n");
+    let mut out = String::from("key,product,vendor,category,ai\n");
     for entry in SaasCatalog::bundled().entries() {
         let cells = [
             entry.key.clone(),
@@ -200,7 +200,6 @@ pub fn saas_catalog_csv() -> String {
             entry.vendor.clone(),
             copy::saas_category(entry.category, Lang::En).to_string(),
             entry.ai.to_string(),
-            entry.migrate_url("en").unwrap_or_default(),
         ];
         let line: Vec<String> = cells.iter().map(|cell| quote(cell)).collect();
         out.push_str(&line.join(","));
@@ -351,7 +350,6 @@ mod tests {
         for (list, env, parsed) in [
             (vec![], None, None),
             (vec!["--background"], None, None),
-            (vec!["sanka-monitor://enroll?code=x"], None, None),
             (
                 vec!["scan", "--out", r"\\fs01\monitor$"],
                 None,
@@ -429,12 +427,11 @@ mod tests {
 
         let csv = saas_catalog_csv();
         let lines: Vec<&str> = csv.lines().collect();
-        assert_eq!(lines[0], "key,product,vendor,category,ai,sanka_migrate_url");
+        assert_eq!(lines[0], "key,product,vendor,category,ai");
         assert_eq!(lines.len(), SaasCatalog::bundled().entries().len() + 1);
         assert!(lines
             .iter()
-            .any(|line| line.starts_with("salesforce,Salesforce,")
-                && line.ends_with("https://sanka.com/migrate/salesforce/")));
+            .any(|line| line.starts_with("salesforce,Salesforce,")));
     }
 
     #[test]

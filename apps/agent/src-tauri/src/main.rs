@@ -1,13 +1,11 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-mod account;
 mod acks;
 mod agent;
 mod browser_context;
 mod checks;
 mod cli;
 mod context_history;
-mod enrollment;
 mod locale;
 mod reports;
 mod saas;
@@ -15,7 +13,6 @@ mod scan;
 mod secure_storage;
 mod tray;
 mod updates;
-mod usage;
 
 use tauri::{AppHandle, Manager, RunEvent};
 use tauri_plugin_autostart::MacosLauncher;
@@ -49,12 +46,8 @@ fn main() {
     }
 
     tauri::Builder::default()
-        // First: a second launch (or, on Windows, a sanka-monitor:// link)
-        // goes to the running app.
-        .plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
-            for arg in args.iter().filter(|arg| account::is_deep_link(arg)) {
-                account::handle_deep_link(app, arg);
-            }
+        // First: a second launch brings the running app's window to the front.
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
             show_main_window(app);
         }))
         .plugin(tauri_plugin_updater::Builder::new().build())
@@ -62,7 +55,6 @@ fn main() {
             MacosLauncher::LaunchAgent,
             Some(vec![agent::BACKGROUND_ARG]),
         ))
-        .plugin(tauri_plugin_deep_link::init())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
         .manage(agent::AgentState::default())
@@ -77,8 +69,6 @@ fn main() {
             locale::set_ui_language,
             browser_context::register_context_browser_host,
             browser_context::open_context_browser_extension,
-            context_history::cancel_context_preview,
-            context_history::invalidate_context_selection,
             context_history::get_context_history,
             context_history::dismiss_context_candidate,
             context_history::export_context_history,
@@ -86,27 +76,11 @@ fn main() {
             context_history::restore_context_storage,
             context_history::delete_context_history,
             context_history::save_context_workflow,
-            context_history::prepare_context_package,
-            context_history::send_context_package,
-            context_history::delete_shared_context,
-            context_history::enable_context_summary,
-            context_history::open_context_result,
             acks::acknowledge_check,
             agent::get_status,
-            agent::enroll,
-            agent::set_sharing_consent,
-            agent::checkin_now,
-            agent::get_transparency,
             agent::set_launch_at_login,
             agent::set_update_checks,
-            agent::open_nudge,
-            agent::person_views,
-            agent::unenroll,
             agent::finish_first_run,
-            enrollment::preview_invite,
-            enrollment::enroll_with_invite,
-            enrollment::enroll_signed_in,
-            enrollment::take_pending_invite,
             updates::install_update,
             updates::check_for_update,
             updates::dismiss_update_notes,
@@ -116,23 +90,10 @@ fn main() {
             reports::get_saved_reports,
             reports::reveal_report,
             reports::open_report,
-            reports::prepare_send,
-            reports::prepare_edited_excel,
-            reports::send_report,
-            reports::open_report_help,
-            reports::open_report_result,
-            reports::cancel_send,
-            account::get_account,
-            account::begin_sign_in,
-            account::finish_sign_in,
-            account::cancel_sign_in,
-            account::sign_out,
             saas::get_saas_settings,
             saas::set_browser_check,
-            saas::set_saas_sharing,
             saas::choose_allowlist,
             saas::clear_allowlist,
-            saas::open_migration_page,
             checks::set_check_schedule,
             checks::dismiss_nudges,
         ])
@@ -141,15 +102,10 @@ fn main() {
 
             let handle = app.handle().clone();
             let mut config = agent::load_config(&handle);
-            agent::enable_autostart_once(&handle, &mut config);
             let (first_run, just_updated) = agent::note_this_version(&mut config);
             let _ = agent::save_config(&handle, &config);
-            // Enrolled, still owing the workspace a revoke after Disconnect, or
-            // running regular checks: the login item starts it with work to do.
-            let has_work = config.enrolled()
-                || !config.pending_revokes.is_empty()
-                || config.check_schedule.is_some();
-            let collecting = config.collecting();
+            // Running regular checks: the login item starts it quietly in the tray.
+            let has_work = config.check_schedule.is_some();
             tauri::async_runtime::block_on(async {
                 let state: tauri::State<'_, agent::AgentState> = handle.state();
                 *state.config.lock().await = config;
@@ -165,38 +121,14 @@ fn main() {
             }
             tauri::async_runtime::block_on(tray::refresh(&handle));
 
-            match usage::queue_path(&handle).and_then(|path| {
-                monitor_store::SqliteQueue::open(&path).map_err(|err| err.to_string())
-            }) {
-                Ok(queue) => {
-                    let runtime = usage::UsageRuntime::new(queue, collecting);
-                    tauri::async_runtime::block_on(async {
-                        let state: tauri::State<'_, agent::AgentState> = handle.state();
-                        *state.usage.lock().await = Some(runtime.clone());
-                    });
-                    usage::spawn_collector(runtime);
-                    agent::spawn_policy_loop(handle.clone());
-                    agent::spawn_upload_loop(handle.clone());
-                }
-                Err(err) => {
-                    eprintln!("usage store unavailable, collection disabled: {err}");
-                }
-            }
-
             context_history::start(handle.clone());
             browser_context::start(handle.clone());
-            agent::spawn_checkin_loop(handle.clone());
-            agent::spawn_revoke_loop(handle.clone());
             checks::spawn_schedule_loop(handle.clone());
             updates::spawn_update_loop(handle.clone());
             tray::spawn_refresh_loop(handle.clone());
-            // Device management: a deployment token connects the computer.
-            enrollment::spawn_managed_enrollment(handle.clone());
-            // The browser hands a sign-in back through sanka-monitor://.
-            account::register_deep_links(&handle);
 
-            // The login item starts the agent in the tray; any other launch,
-            // or a device with no connected work to do, opens the window.
+            // The login item starts the app in the tray when regular checks are
+            // on; any other launch opens the window.
             let background = std::env::args().any(|arg| arg == agent::BACKGROUND_ARG);
             // An update installed while the window was closed relaunches here,
             // and stays in the tray like the app it replaced.
@@ -207,8 +139,8 @@ fn main() {
             Ok(())
         })
         .on_window_event(|window, event| {
-            // Tray-resident agent: closing the window hides it; quitting lives
-            // in the tray menu so collection state is always deliberate.
+            // Tray-resident app: closing the window hides it; quitting lives
+            // in the tray menu.
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
                 api.prevent_close();
                 let _ = window.hide();

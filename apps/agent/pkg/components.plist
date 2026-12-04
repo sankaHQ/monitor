@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- The .pkg for device management installs exactly /Applications/Sanka Monitor.app (plus its login agent):
+<!-- The .pkg for device management installs exactly /Applications/Sanka Monitor.app:
      never relocated to another copy found on disk, and upgraded in place. -->
 <plist version="1.0">
 <array>

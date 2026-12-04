@@ -34,12 +34,6 @@ const ICONS = {
       <path d="M9 2.5v3h3M6 9h4M6 11h3" />
     </>
   ),
-  workspace: (
-    <>
-      <path d="M6.5 9.5l3-3" />
-      <path d="M7.5 4.5l1-1a2.5 2.5 0 0 1 3.5 3.5l-1 1M8.5 11.5l-1 1A2.5 2.5 0 0 1 4 9l1-1" />
-    </>
-  ),
   privacy: (
     <>
       <path d="M1.8 8s2.3-4.5 6.2-4.5S14.2 8 14.2 8s-2.3 4.5-6.2 4.5S1.8 8 1.8 8z" />
@@ -60,7 +54,6 @@ const ICONS = {
       <path d="M13 2.8v2.6h-2.6" />
     </>
   ),
-  arrow: <path d="M5 8h6M8.5 5.5L11 8l-2.5 2.5" />,
   lock: (
     <>
       <rect x="3.5" y="7" width="9" height="6.5" rx="1.4" />

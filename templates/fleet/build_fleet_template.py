@@ -46,7 +46,7 @@ CSV_COLUMNS = [
     "source_url", "title_en", "title_ja", "fix_en", "fix_ja",
     "saas_key", "saas_name", "saas_vendor", "saas_category", "saas_ai", "saas_source",
     "saas_desktop_apps", "saas_last_used_on", "saas_days_used_30", "saas_allowed",
-    "sanka_migrate_url", "sanka_connector", "browser_check", "allowlist",
+    "browser_check", "allowlist",
 ]
 
 # The SaaS catalog's categories (monitor-saas `Category`), as the reports name them.
@@ -118,8 +118,7 @@ TEXT = {
             ("saas_category", "Category"), ("saas_ai", "AI"), ("saas_source", "Found from"),
             ("saas_desktop_apps", "Desktop app"), ("saas_last_used_on", "Last used (browser)"),
             ("saas_days_used_30", "Days used in the last 30 (browser)"),
-            ("saas_allowed", "Company allows it"), ("sanka_migrate_url", "Sanka migration page"),
-            ("sanka_connector", "Sanka connector"),
+            ("saas_allowed", "Company allows it"),
         ],
         "risks": [
             ("severity", "Severity"), ("area", "Area"), ("title", "Risk"),
@@ -145,7 +144,6 @@ TEXT = {
             "Devices, Software, SaaS, Risks and Checks fill from the folder. A PC appears once: a new scan replaces its file.",
             "SaaS come from each PC's installed desktop apps. With a company allowlist (sanka-monitor-agent scan --allowlist <file>), SaaS that are not on it are listed as risks.",
             "Nothing in this workbook connects to Sanka. If Excel asks about privacy levels, choose Organizational for the folder.",
-            "To get your risks reviewed, send this workbook to your Sanka contact.",
         ],
     },
     "ja": {
@@ -183,8 +181,7 @@ TEXT = {
             ("saas_category", "カテゴリ"), ("saas_ai", "AI"), ("saas_source", "検出元"),
             ("saas_desktop_apps", "デスクトップアプリ"), ("saas_last_used_on", "最終利用日（ブラウザー）"),
             ("saas_days_used_30", "直近30日の利用日数（ブラウザー）"),
-            ("saas_allowed", "会社の許可"), ("sanka_migrate_url", "Sankaの移行ページ"),
-            ("sanka_connector", "Sankaのコネクタ"),
+            ("saas_allowed", "会社の許可"),
         ],
         "risks": [
             ("severity", "重要度"), ("area", "対象"), ("title", "リスク"),
@@ -210,7 +207,6 @@ TEXT = {
             "端末台帳、ソフトウェア台帳、SaaS台帳、リスク一覧、セキュリティチェックにフォルダーの内容が反映されます。同じ PC は 1 行です（新しいスキャンでファイルが置き換わります）。",
             "SaaS は各 PC のインストール済みデスクトップアプリから検出します。会社の許可リストを指定すると（sanka-monitor-agent scan --allowlist <ファイル>）、一覧にない SaaS をリスクとして表示します。",
             "このブックは Sanka に接続しません。プライバシー レベルを尋ねられたら、フォルダーに [組織] を選んでください。",
-            "リスクの確認を依頼するときは、このブックを Sanka の担当者に送ってください。",
         ],
     },
 }
@@ -466,7 +462,7 @@ def build(lang: str, folder: str = DEFAULT_FOLDER) -> tuple[bytes, str]:
     tables = [
         ("Devices", [h for _, h in t["devices"]], [18, 14, 16, 30, 12, 14, 14, 6, 6, 6] + [12] * 11 + [20, 12]),
         ("Software", [h for _, h in t["software"]], [18, 40, 16, 26, 16, 14, 34, 14, 30, 30]),
-        ("SaaS", [h for _, h in t["saas"]], [18, 30, 18, 22, 6, 18, 26, 14, 12, 14, 40, 16]),
+        ("SaaS", [h for _, h in t["saas"]], [18, 30, 18, 22, 6, 18, 26, 14, 12, 14]),
         ("Risks", [h for _, h in t["risks"]], [8, 10, 44, 18, 44, 56, 14, 30]),
         ("Checks", [h for _, h in t["checks"]], [18, 20, 10, 50, 20]),
     ]

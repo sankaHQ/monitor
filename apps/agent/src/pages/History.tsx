@@ -10,19 +10,20 @@ import type { AppContext } from "../context";
 import type {
   ContextCandidate,
   ContextHistory,
-  ContextPreview,
-  ContextReceipt,
   ContextWorkflow,
 } from "../types";
 import { CONTEXT_STRINGS, contextLabel } from "../i18n";
 import { Icon, PageTitle, Row, Segmented } from "../ui";
+
 const APPS = [
   ["web:google-sheets", "Google Sheets (Chrome / Edge)"],
   ["com.apple.TextEdit", "TextEdit (macOS)"],
   ["notepad.exe", "Notepad (Windows)"],
 ] as const;
+
 const toggle = (items: string[], value: string) =>
   items.includes(value) ? items.filter((v) => v !== value) : [...items, value];
+
 const blank = (): ContextWorkflow => ({
   id: crypto.randomUUID(),
   name: "",
@@ -37,11 +38,8 @@ const blank = (): ContextWorkflow => ({
   ownsCustomCode: null,
   episodeIds: [],
 });
+
 export function History({ ctx }: { ctx: AppContext }) {
-  if (!ctx.account?.accountScope) return <p>{ctx.s.loading}</p>;
-  return <AccountHistory key={ctx.account.accountScope} ctx={ctx} />;
-}
-function AccountHistory({ ctx }: { ctx: AppContext }) {
   const t = CONTEXT_STRINGS[ctx.lang];
   const mounted = useRef(true);
   useLayoutEffect(() => {
@@ -52,37 +50,26 @@ function AccountHistory({ ctx }: { ctx: AppContext }) {
   }, []);
   const invokeCurrent = useCallback(
     async <T,>(command: string, args?: Record<string, unknown>): Promise<T> => {
-      if (!mounted.current) throw new Error("Account changed");
-      const result = await invoke<T>(command, {
-        ...args,
-        accountScope: ctx.account?.accountScope,
-      });
-      if (!mounted.current) throw new Error("Account changed");
+      const result = await invoke<T>(command, args);
+      if (!mounted.current) throw new Error("Unmounted");
       return result;
     },
-    [ctx.account?.accountScope],
+    [],
   );
   const [history, setHistory] = useState<ContextHistory | null>(null);
-  const [busy, setBusy] = useState(false),
-    [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
   const [notice, setNotice] = useState("");
-  const [ownLogin, setOwnLogin] = useState(false),
-    [erase, setErase] = useState(false);
-  const [allowed, setAllowed] = useState<string[]>([]),
-    [selected, setSelected] = useState<string[]>([]);
-  const [apps, setApps] = useState<string[]>([]),
-    [episodes, setEpisodes] = useState<string[]>([]),
-    [workflows, setWorkflows] = useState<string[]>([]);
-  const [audience, setAudience] = useState("personal"),
-    [scan, setScan] = useState(false);
-  const [preview, setPreview] = useState<ContextPreview | null>(null),
-    [receipt, setReceipt] = useState<ContextReceipt | null>(null);
+  const [ownLogin, setOwnLogin] = useState(false);
+  const [erase, setErase] = useState(false);
+  const [allowed, setAllowed] = useState<string[]>([]);
+  const [selected, setSelected] = useState<string[]>([]);
   const [editor, setEditor] = useState<ContextWorkflow | null>(null);
   const [reviewCandidate, setReviewCandidate] =
     useState<ContextCandidate | null>(null);
   const [search, setSearch] = useState("");
   const [section, setSection] = useState<
-    "activity" | "workflows" | "sharing" | "settings"
+    "activity" | "workflows" | "settings"
   >("activity");
   const pageRef = useRef<HTMLDivElement>(null);
   const taskHeading = useRef<HTMLHeadingElement>(null);
@@ -95,15 +82,7 @@ function AccountHistory({ ctx }: { ctx: AppContext }) {
   }, [!!editor]);
   useEffect(() => {
     pageRef.current?.closest("main")?.scrollTo({ top: 0 });
-  }, [section, !!preview, !!editor]);
-  const previewHeading = useRef<HTMLHeadingElement>(null);
-  const previewButton = useRef<HTMLButtonElement>(null);
-  const wasPreviewing = useRef(false);
-  useEffect(() => {
-    if (preview) previewHeading.current?.focus();
-    else if (wasPreviewing.current) previewButton.current?.focus();
-    wasPreviewing.current = !!preview;
-  }, [!!preview]);
+  }, [section, !!editor]);
   const initialized = useRef(false);
   const refresh = useCallback(async () => {
     if (!mounted.current) return;
@@ -124,11 +103,6 @@ function AccountHistory({ ctx }: { ctx: AppContext }) {
     }, 5000);
     return () => clearInterval(timer);
   }, [refresh]);
-  const invalidate = () => {
-    if (!mounted.current) return;
-    setPreview(null);
-    invokeCurrent("cancel_context_preview").catch(() => {});
-  };
   async function run(action: () => Promise<unknown>) {
     if (!mounted.current) return;
     setBusy(true);
@@ -146,18 +120,8 @@ function AccountHistory({ ctx }: { ctx: AppContext }) {
       }
     }
   }
-  const changeSelection = () => {
-    if (!mounted.current) return;
-    setPreview(null);
-    void run(() =>
-      invokeCurrent("invalidate_context_selection", {
-        accountScope: ctx.account?.accountScope,
-      }),
-    );
-  };
   const settings = (enabled: boolean, paused: boolean) =>
     run(async () => {
-      invalidate();
       await invokeCurrent("set_context_settings", {
         settings: {
           enabled,
@@ -218,13 +182,6 @@ function AccountHistory({ ctx }: { ctx: AppContext }) {
       )}
     </label>
   );
-  const frozen: {
-    audience: string;
-    apps?: { appId: string; name: string }[];
-    episodes?: { id: string; day: string; repeatCount: number }[];
-    workflows?: ContextWorkflow[];
-    scan: unknown;
-  } | null = preview ? JSON.parse(preview.packageJson) : null;
   const candidateName = (candidate: ContextCandidate) =>
     `${[...new Set(candidate.steps.map((step) => appName(step.appId)))].join(" → ")}: ${candidate.steps.map((step) => contextLabel(ctx.lang, step.action)).join(" → ")}`.slice(
       0,
@@ -275,7 +232,6 @@ function AccountHistory({ ctx }: { ctx: AppContext }) {
           options={[
             { value: "activity", label: t.activity },
             { value: "workflows", label: t.workflowsTab },
-            { value: "sharing", label: t.sharingTab },
             { value: "settings", label: t.settingsTab },
           ]}
           onChange={setSection}
@@ -391,7 +347,6 @@ function AccountHistory({ ctx }: { ctx: AppContext }) {
                   disabled={busy}
                   onClick={() =>
                     run(async () => {
-                      invalidate();
                       await invokeCurrent("delete_context_history", {
                         ids: selected,
                         workflowId: null,
@@ -572,12 +527,10 @@ function AccountHistory({ ctx }: { ctx: AppContext }) {
                     className="button primary"
                     onClick={() =>
                       run(async () => {
-                        invalidate();
                         await invokeCurrent("save_context_workflow", {
                           workflow: reviewCandidate
                             ? { ...editor, confirmed: true }
                             : editor,
-                          accountScope: ctx.account?.accountScope,
                         });
                         setEditor(null);
                         setReviewCandidate(null);
@@ -592,18 +545,9 @@ function AccountHistory({ ctx }: { ctx: AppContext }) {
                       className="button"
                       onClick={() =>
                         run(async () => {
-                          invalidate();
                           await invokeCurrent("dismiss_context_candidate", {
                             id: reviewCandidate.id,
                           });
-                          const dismissedEpisodes = new Set(
-                            reviewCandidate.episodes.map(
-                              (episode) => episode.id,
-                            ),
-                          );
-                          setEpisodes((old) =>
-                            old.filter((id) => !dismissedEpisodes.has(id)),
-                          );
                           setEditor(null);
                           setReviewCandidate(null);
                           setNotice(t.dismissed);
@@ -698,14 +642,10 @@ function AccountHistory({ ctx }: { ctx: AppContext }) {
                           aria-label={t.deleteNamed(workflow.name)}
                           onClick={() =>
                             run(async () => {
-                              invalidate();
                               await invokeCurrent("delete_context_history", {
                                 ids: null,
                                 workflowId: workflow.id,
                               });
-                              setWorkflows(
-                                workflows.filter((id) => id !== workflow.id),
-                              );
                             })
                           }
                         >
@@ -717,316 +657,6 @@ function AccountHistory({ ctx }: { ctx: AppContext }) {
                 </div>
               </>
             )}
-          </section>
-        ) : null}
-        {section === "sharing" ? (
-          <section aria-label={t.sharingTab}>
-            <div className="history-heading">
-              <h2 ref={previewHeading} tabIndex={-1}>
-                {preview ? t.reviewTitle : t.sharing}
-              </h2>
-            </div>
-            <p className="history-description">
-              {frozen
-                ? frozen.audience === "company"
-                  ? t.disclosure
-                  : t.personalHint
-                : t.sharingHint}
-            </p>
-            {!ctx.account?.signedIn ? (
-              <div className="banner">
-                <div className="text">{t.localOnly}</div>
-                <button className="button" onClick={() => ctx.go("reports")}>
-                  {t.signIn}
-                </button>
-              </div>
-            ) : null}
-            {!preview ? (
-              <>
-                <fieldset className="history-group" disabled={busy}>
-                  <legend>{t.selectApps}</legend>
-                  <div className="list">
-                    {APPS.map(([id, name]) => (
-                      <div key={id}>
-                        {check(name, apps.includes(id), () => {
-                          setApps(toggle(apps, id));
-                          changeSelection();
-                        })}
-                      </div>
-                    ))}
-                  </div>
-                </fieldset>
-                {!!history?.workflows.length ? (
-                  <fieldset className="history-group" disabled={busy}>
-                    <legend>{t.workflows}</legend>
-                    <div className="list">
-                      {history.workflows.map((workflow) => (
-                        <div key={workflow.id}>
-                          {check(
-                            workflow.name,
-                            workflows.includes(workflow.id),
-                            () => {
-                              setWorkflows(toggle(workflows, workflow.id));
-                              changeSelection();
-                            },
-                            workflow.purpose,
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  </fieldset>
-                ) : null}
-                {!!history?.episodes?.length ? (
-                  <details className="more">
-                    <summary>{t.selectedEpisodes}</summary>
-                    <div className="list">
-                      {history.episodes.map((episode) => (
-                        <div key={episode.id}>
-                          {check(
-                            `${episode.day} — ${t.repetitions(episode.repeatCount, 1)}`,
-                            episodes.includes(episode.id),
-                            () => {
-                              setEpisodes(toggle(episodes, episode.id));
-                              changeSelection();
-                            },
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  </details>
-                ) : null}
-                <div className="list">
-                  {check(t.includeScan, scan, () => {
-                    setScan(!scan);
-                    changeSelection();
-                  })}
-                </div>
-                <label className="field">
-                  {t.audience}
-                  <select
-                    className="input"
-                    aria-label={t.audience}
-                    value={audience}
-                    onChange={(e) => {
-                      setAudience(e.target.value);
-                      changeSelection();
-                    }}
-                  >
-                    <option value="personal">{t.personal}</option>
-                    <option value="company">{t.company}</option>
-                  </select>
-                </label>
-                <p className="history-description">
-                  {audience === "company" ? t.disclosure : t.personalHint}
-                </p>
-                {!ownLogin ? (
-                  <p className="history-description">{t.loginRequired}</p>
-                ) : null}
-                <button
-                  className="button primary"
-                  ref={previewButton}
-                  disabled={busy || !ownLogin}
-                  onClick={() =>
-                    run(async () =>
-                      setPreview(
-                        await invokeCurrent<ContextPreview>(
-                          "prepare_context_package",
-                          {
-                            ownOsLogin: ownLogin,
-                            selection: {
-                              appIds: apps,
-                              episodeIds: episodes,
-                              workflowIds: workflows,
-                              audience,
-                              includeScan: scan,
-                            },
-                          },
-                        ),
-                      ),
-                    )
-                  }
-                >
-                  {t.preview}
-                </button>
-              </>
-            ) : frozen ? (
-              <>
-                <div className="list">
-                  <Row title={t.audience}>
-                    <span className="tag">
-                      {frozen.audience === "company" ? t.company : t.personal}
-                    </span>
-                  </Row>
-                  <Row title={t.selectApps}>
-                    <span className="history-value">
-                      {(frozen.apps ?? []).map((app) => app.name).join(", ") ||
-                        t.none}
-                    </span>
-                  </Row>
-                  <Row title={t.workflows}>
-                    <span className="history-value">
-                      {(frozen.workflows ?? [])
-                        .map((workflow) => workflow.name)
-                        .join(", ") || t.none}
-                    </span>
-                  </Row>
-                  <Row title={t.selectedEpisodes}>
-                    <span className="history-value">
-                      {t.sequenceCount((frozen.episodes ?? []).length)}
-                    </span>
-                  </Row>
-                  <Row title={t.scanLabel}>
-                    <span className="history-value">
-                      {frozen.scan ? t.included : t.notIncluded}
-                    </span>
-                  </Row>
-                </div>
-                {(frozen.workflows ?? []).map((workflow) => (
-                  <details className="more" key={workflow.id}>
-                    <summary>{workflow.name}</summary>
-                    <p>{workflow.purpose}</p>
-                    <ol>
-                      {workflow.steps.map((step, index) => (
-                        <li key={index}>{step}</li>
-                      ))}
-                    </ol>
-                    {workflow.exceptions ? (
-                      <p>
-                        {t.exceptions}: {workflow.exceptions}
-                      </p>
-                    ) : null}
-                    {workflow.requiredFeatures ? (
-                      <p>
-                        {t.required}: {workflow.requiredFeatures}
-                      </p>
-                    ) : null}
-                  </details>
-                ))}
-                <details className="more history-technical">
-                  <summary>{t.technicalDetails}</summary>
-                  <p>{t.technicalHint}</p>
-                  <p className="mono">SHA-256: {preview.sha256}</p>
-                  <pre>{JSON.stringify(frozen, null, 2)}</pre>
-                </details>
-                <p className="history-description">{t.cloudRetention}</p>
-                <details className="more history-recurring">
-                  <summary>{t.recurringTitle}</summary>
-                  <p>{t.recurringHint}</p>
-                  <button
-                    className="button"
-                    disabled={
-                      busy ||
-                      !ownLogin ||
-                      !ctx.account?.signedIn ||
-                      audience !== "company" ||
-                      !!episodes.length ||
-                      scan ||
-                      history?.recurring ||
-                      history?.revocationPending
-                    }
-                    onClick={() =>
-                      run(() =>
-                        invokeCurrent("enable_context_summary", {
-                          token: preview.token,
-                          ownOsLogin: ownLogin,
-                        }),
-                      )
-                    }
-                  >
-                    {t.recurring}
-                  </button>
-                </details>
-              </>
-            ) : null}
-            {history?.recurring ? (
-              <p className="history-note" role="status">
-                {t.recurringOn}
-              </p>
-            ) : null}
-            {history?.revocationPending ? (
-              <p className="history-note" role="status">
-                {t.revocationPending}
-              </p>
-            ) : null}
-            {receipt ? (
-              <div className="list history-receipt">
-                <Row
-                  title={t.received}
-                  detail={new Date(receipt.receivedAt).toLocaleString(ctx.lang)}
-                >
-                  <button
-                    className="button primary"
-                    disabled={busy}
-                    onClick={() =>
-                      run(() =>
-                        invokeCurrent("open_context_result", { receipt }),
-                      )
-                    }
-                  >
-                    {t.result}
-                  </button>
-                </Row>
-                <div className="history-inset">
-                  <button
-                    className="link history-danger"
-                    disabled={busy}
-                    onClick={() =>
-                      run(async () => {
-                        await invokeCurrent("delete_shared_context", {
-                          packageId: receipt.packageId,
-                        });
-                        setReceipt(null);
-                        invalidate();
-                      })
-                    }
-                  >
-                    {t.removeRemote}
-                  </button>
-                </div>
-              </div>
-            ) : null}
-            <details className="more history-recurring">
-              <summary>{t.manageSharing}</summary>
-              <p>{t.remoteHint}</p>
-              <button
-                className="button danger"
-                disabled={busy}
-                onClick={() =>
-                  run(async () => {
-                    invalidate();
-                    await invokeCurrent("delete_shared_context", {
-                      packageId: null,
-                    });
-                    setReceipt(null);
-                  })
-                }
-              >
-                {t.revoke}
-              </button>
-            </details>
-            {preview ? (
-              <div className="history-actions history-preview-actions">
-                <button
-                  className="button primary"
-                  disabled={busy || !ownLogin || !ctx.account?.signedIn}
-                  onClick={() =>
-                    run(async () =>
-                      setReceipt(
-                        await invokeCurrent<ContextReceipt>(
-                          "send_context_package",
-                          { token: preview.token },
-                        ),
-                      ),
-                    )
-                  }
-                >
-                  {t.send}
-                </button>
-                <button className="button" disabled={busy} onClick={invalidate}>
-                  {t.cancel}
-                </button>
-              </div>
-            ) : null}
           </section>
         ) : null}
         {section === "settings" ? (
@@ -1044,7 +674,6 @@ function AccountHistory({ ctx }: { ctx: AppContext }) {
                     {check(name, allowed.includes(id), () => {
                       const next = toggle(allowed, id);
                       setAllowed(next);
-                      invalidate();
                       if (history?.active)
                         void run(() =>
                           invokeCurrent("set_context_settings", {
@@ -1174,14 +803,11 @@ function AccountHistory({ ctx }: { ctx: AppContext }) {
                 disabled={busy || !erase}
                 onClick={() =>
                   run(async () => {
-                    invalidate();
                     await invokeCurrent("delete_context_history", {
                       ids: null,
                       workflowId: null,
                     });
                     setSelected([]);
-                    setEpisodes([]);
-                    setWorkflows([]);
                     setErase(false);
                   })
                 }
