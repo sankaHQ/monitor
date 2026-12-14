@@ -11,10 +11,7 @@
     release/   versioned files, the GitHub release and release.sanka.com/monitor/vX.Y.Z/
     latest/    the same installers under stable names, for IT scripts
     latest.json  the updater feed (Tauri), URLs on the CDN
-    stable.json  channels/stable.json, which sanka.com/monitor/download/<target> follows
-
-Names and the stable.json shape are the shared contract with sanka-public
-(tracking/monitor-0.4-redesign/contract.md in the umbrella repo).
+    stable.json  channels/stable.json, latest release metadata on the CDN
 """
 
 import hashlib

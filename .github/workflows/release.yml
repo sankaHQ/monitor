@@ -6,7 +6,7 @@
 # SHA-256 in SHA256SUMS and a GitHub build-provenance attestation, and is uploaded to
 # release.sanka.com/monitor/ before the GitHub release is created here. The updater
 # reads latest.json from the CDN first and from this repository's latest release second.
-# channels/stable.json, which sanka.com's download links follow, is written last.
+# channels/stable.json is written last.
 #
 # The release is published by a GitHub App (MONITOR_RELEASE_APP_*, the Sanka Change
 # Bot today), not a person's token. Releases up to 0.3.x are on sankaHQ/monitor-releases;
@@ -525,8 +525,7 @@ jobs:
         with:
           path: builds
 
-      # Asset names follow tracking/monitor-0.4-redesign/contract.md in the
-      # umbrella repo: sanka.com's download links read channels/stable.json.
+      # Name installers and write checksums, updater feed (latest.json), and channel metadata (stable.json).
       - name: Name assets, write SHA256SUMS, latest.json and stable.json
         env:
           RELEASE_TAG: ${{ inputs.version }}
