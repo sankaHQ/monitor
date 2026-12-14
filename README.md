@@ -10,13 +10,11 @@ tools in use. It runs 100% locally on macOS and Windows, needs no account, and n
 uploads scan data anywhere.
 
 [![Release](https://img.shields.io/github/v/release/sankaHQ/monitor?label=release)](https://github.com/sankaHQ/monitor/releases/latest)
-[![Platforms](https://img.shields.io/badge/platforms-macOS%2013%2B%20%7C%20Windows%2010%2F11-472cf5)](https://sanka.com/monitor/download/)
+[![Platforms](https://img.shields.io/badge/platforms-macOS%2013%2B%20%7C%20Windows%2010%2F11-472cf5)](https://github.com/sankaHQ/monitor/releases/latest)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
-[![Download](https://img.shields.io/badge/download-sanka.com%2Fmonitor-472cf5)](https://sanka.com/monitor/download/)
+[![Download](https://img.shields.io/badge/download-GitHub%20Releases-472cf5)](https://github.com/sankaHQ/monitor/releases/latest)
 
-**[Download for Mac](https://sanka.com/monitor/download/mac)** ·
-**[Download for Windows](https://sanka.com/monitor/download/windows)** ·
-[All downloads](https://sanka.com/monitor/download/)
+**[Download for macOS & Windows (GitHub Releases)](https://github.com/sankaHQ/monitor/releases/latest)**
 
 <br>
 
@@ -53,9 +51,9 @@ uploads scan data anywhere.
 
 ## Get started
 
-1. **Download** the app for [Mac](https://sanka.com/monitor/download/mac) (Apple
-   silicon; [universal build for Intel Macs](https://sanka.com/monitor/download/mac-universal))
-   or [Windows](https://sanka.com/monitor/download/windows) (x64).
+1. **Download** the latest release for macOS (Apple silicon `arm64` or `universal`
+   for Intel Macs) or Windows (`x64`) from
+   [GitHub Releases](https://github.com/sankaHQ/monitor/releases/latest).
 2. **Install**: on a Mac, drag Sanka Monitor into Applications; on Windows, run the
    installer (no admin rights needed).
 3. **Open it.** The scan starts at once. Review the risks on **Overview**, open any
